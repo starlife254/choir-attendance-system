@@ -326,6 +326,72 @@
         }
 
         button { cursor: pointer; touch-action: manipulation; }
+        .sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;           /* prevents whole sidebar from scrolling */
+    padding: 20px 14px 0;       /* remove bottom padding so footer sits flush */
+    box-sizing: border-box;
+}
+
+/* The nav itself scrolls */
+.sidebar-nav {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 12px;
+    min-height: 0;              /* CRITICAL — allows flex-child to shrink below content height */
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Hide scrollbar for cleaner look (optional) */
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+/* The footer stays pinned */
+.sidebar-bottom,
+.sidebar-foot {
+    flex: 0 0 auto;             /* do not grow, do not shrink */
+    padding: 14px 8px calc(14px + env(safe-area-inset-bottom, 12px));
+    border-top: 0.5px solid #1e293b;
+    background: #e9e9e9;        /* match sidebar so nav items don't show behind */
+    z-index: 2;
+    position: relative;
+}
+
+/* Also pin the brand/logo at the top */
+.sidebar-logo,
+.brand {
+    flex: 0 0 auto;
+}
+
+/* Ensure user card and logout link don't overflow */
+.sidebar-bottom .user-card,
+.sidebar-foot .user-card {
+    margin-bottom: 8px;
+}
+
+.sidebar-bottom .logout-link,
+.sidebar-foot .logout-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: #ef4444;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.sidebar-bottom .logout-link:hover,
+.sidebar-foot .logout-link:hover {
+    background: rgba(239, 68, 68, 0.15);
+}
     </style>
 </head>
 <body>
@@ -1378,6 +1444,7 @@
     init();
 
     window.doLogout = doLogout;
+        window.doLogout = logout;   // ← add this
     window.addMember = addMember;
     window.moveToAlumni = moveToAlumni;
     window.reactivateMember = reactivateMember;

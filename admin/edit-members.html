@@ -2,103 +2,282 @@
 <html lang="en">
 <head>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E𝄞%3C/text%3E%3C/svg%3E">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
     <title>Quick Edit Members — UoEm Students' Choir</title>
-    
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/cache-helper.js"></script>
-    
+
     <style>
         :root {
             --primary: #4f46e5; --primary-dark: #3d35a8; --primary-light: #eef2ff;
-            --green: #10b981; --amber: #f59e0b; --red: #ef4444;
+            --green: #10b981; --green-light: #d1fae5;
+            --amber: #f59e0b; --red: #ef4444; --red-light: #fee2e2;
             --bg: #f8fafc; --surface: #fff; --text: #0f172a; --muted: #64748b;
             --border: #e2e8f0; --sidebar-w: 240px;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body {
+            font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+            font-size: 14px; overflow-x: hidden;
+        }
+        body.sidebar-open { overflow: hidden; }
+        button { cursor: pointer; touch-action: manipulation; font-family: inherit; }
 
         /* ── SIDEBAR ── */
-        .sidebar { width: var(--sidebar-w); min-height: 100vh; background: var(--surface); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 100; overflow-y: auto; transition: transform .25s ease; }
-        .sidebar-logo { padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); }
-        .logo-icon { width: 38px; height: 38px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+        .sidebar {
+            width: var(--sidebar-w); background: var(--surface);
+            border-right: 0.5px solid var(--border);
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0; bottom: 0;
+            height: 100vh; height: 100dvh;
+            z-index: 60; overflow: hidden;
+            transition: transform .28s cubic-bezier(.4,0,.2,1);
+        }
+        .sidebar-logo {
+            flex: 0 0 auto; padding: 20px 16px 16px;
+            border-bottom: 0.5px solid var(--border);
+        }
+        .logo-icon {
+            width: 38px; height: 38px; background: var(--primary);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; margin-bottom: 10px;
+        }
         .logo-icon i { color: #fff; font-size: 20px; }
         .logo-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
         .logo-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-        .sidebar-nav { padding: 12px 8px; flex: 1; }
-        .nav-section-label { font-size: 10px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: .8px; padding: 10px 10px 4px; }
-        .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; text-decoration: none; color: var(--muted); font-size: 13px; cursor: pointer; transition: background .12s, color .12s; margin-bottom: 2px; }
+
+        .sidebar-nav {
+            flex: 1 1 auto; min-height: 0;
+            padding: 12px 8px;
+            overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        .nav-section-label {
+            font-size: 10px; font-weight: 600; color: #94a3b8;
+            text-transform: uppercase; letter-spacing: .8px;
+            padding: 10px 10px 4px;
+        }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 10px;
+            text-decoration: none; color: var(--muted); font-size: 13px;
+            cursor: pointer; transition: background .12s, color .12s;
+            margin-bottom: 2px;
+        }
         .nav-item:hover { background: var(--bg); color: var(--text); }
         .nav-item.active { background: var(--primary-light); color: var(--primary); font-weight: 600; }
         .nav-item i { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; }
-        .sidebar-bottom { padding: 12px 8px; border-top: 0.5px solid var(--border); }
-        .user-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
-        .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; }
+
+        .sidebar-bottom {
+            flex: 0 0 auto;
+            padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top: 0.5px solid var(--border);
+            background: var(--surface); z-index: 2;
+        }
+        .user-card {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 10px; background: var(--bg);
+        }
+        .user-avatar {
+            width: 34px; height: 34px; border-radius: 50%;
+            background: var(--primary); display: flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 14px;
+            font-weight: 600; flex-shrink: 0;
+        }
         .user-name { font-size: 13px; font-weight: 600; color: var(--text); }
-        .user-role { font-size: 11px; color: var(--muted); margin-top: 2px; }
-        .logout-link { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; color: var(--red); font-size: 13px; cursor: pointer; margin-top: 4px; transition: background .12s; }
-        .logout-link:hover { background: #fee2e2; }
+        .user-role { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: capitalize; }
+        .logout-link {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 12px; border-radius: 10px; color: var(--red);
+            font-size: 13px; cursor: pointer; margin-top: 4px;
+            transition: background .12s;
+        }
+        .logout-link:hover { background: var(--red-light); }
         .logout-link i { font-size: 17px; }
-        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 40; }
-        .sidebar-overlay.open { display: block; }
+
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); z-index: 55;
+            opacity: 0; transition: opacity .25s ease;
+            backdrop-filter: blur(2px);
+        }
+        .sidebar-overlay.open { display: block; opacity: 1; }
 
         /* ── MAIN ── */
-        .main { margin-left: var(--sidebar-w); padding: 24px 28px 80px; min-height: 100vh; }
-        .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        .main {
+            margin-left: var(--sidebar-w); padding: 24px 28px 80px;
+            min-height: 100vh; min-height: 100dvh; min-width: 0;
+        }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+        }
         .topbar h1 { font-size: 22px; font-weight: 800; }
-        .topbar .user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); font-weight: 600; }
-        .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+        .topbar .user {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 13px; color: var(--muted); font-weight: 600;
+        }
+        .avatar {
+            width: 36px; height: 36px; border-radius: 50%;
+            background: var(--primary); color: #fff; display: flex;
+            align-items: center; justify-content: center;
+            font-weight: 700; font-size: 13px; flex-shrink: 0;
+        }
 
-        /* ── CARDS & TABLES ── */
-        .card { background: var(--surface); border-radius: 16px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.03); }
-        .progress-bar { width: 100%; height: 12px; background: var(--border); border-radius: 6px; margin-bottom: 20px; overflow: hidden; }
+        /* ── CARDS ── */
+        .card {
+            background: var(--surface); border-radius: 16px; padding: 20px;
+            border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.03);
+        }
+        .progress-bar {
+            width: 100%; height: 12px; background: var(--border);
+            border-radius: 6px; margin-bottom: 20px; overflow: hidden;
+        }
         .progress-fill { height: 100%; background: var(--green); width: 0%; transition: width .3s; }
-        
+
         .search-bar { margin-bottom: 16px; position: relative; }
-        .search-bar i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 18px; }
-        .search-bar input { padding: 12px 14px 12px 42px; border: 1.5px solid var(--border); border-radius: 12px; font-family: inherit; font-size: 14px; width: 100%; outline: none; transition: .15s; }
-        .search-bar input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+        .search-bar i {
+            position: absolute; left: 14px; top: 50%;
+            transform: translateY(-50%); color: var(--muted);
+            font-size: 18px; pointer-events: none;
+        }
+        .search-bar input {
+            padding: 12px 14px 12px 42px;
+            border: 1.5px solid var(--border); border-radius: 12px;
+            font-family: inherit; font-size: 14px; width: 100%;
+            outline: none; transition: .15s; background: #fff; color: var(--text);
+        }
+        .search-bar input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
 
         .edit-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; border-radius: 8px; overflow: hidden; }
-        .edit-table th { background: var(--bg); text-align: left; padding: 12px; border-bottom: 2px solid var(--border); font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+        .edit-table th {
+            background: var(--bg); text-align: left; padding: 12px;
+            border-bottom: 2px solid var(--border);
+            font-size: 11px; text-transform: uppercase;
+            color: var(--muted); font-weight: 700; white-space: nowrap;
+        }
         .edit-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
         .edit-table tr:hover td { background: #f8fafc; }
         .edit-table .member-id { font-size: 11px; color: var(--muted); margin-top: 2px; display: block; }
-        
-        input, select { padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 13px; background: #fff; color: var(--text); transition: .15s; width: 100%; outline: none; }
-        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
 
-        /* ── MOBILE VIEW (CARDS) ── */
+        input, select {
+            padding: 8px 10px; border: 1.5px solid var(--border);
+            border-radius: 8px; font-family: inherit; font-size: 13px;
+            background: #fff; color: var(--text); transition: .15s;
+            width: 100%; outline: none;
+        }
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* ── MOBILE LIST ── */
         .mobile-list { display: none; flex-direction: column; gap: 10px; }
-        .mobile-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.15s; }
+        .mobile-card {
+            background: #fff; border: 1px solid var(--border);
+            border-radius: 12px; padding: 14px;
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer; transition: transform .15s, box-shadow .15s;
+            min-height: 64px; gap: 12px;
+        }
         .mobile-card:active { transform: scale(0.98); }
-        .mobile-card-info h4 { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+        .mobile-card-info { min-width: 0; flex: 1; }
+        .mobile-card-info h4 {
+            font-size: 15px; font-weight: 700; margin-bottom: 2px;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
         .mobile-card-info p { font-size: 12px; color: var(--muted); }
 
-        /* ── MOBILE MODAL ── */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(2px); }
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5); z-index: 200;
+            align-items: center; justify-content: center;
+            padding: 20px; backdrop-filter: blur(2px);
+        }
         .modal-overlay.open { display: flex; }
-        .modal-box { background: #fff; border-radius: 20px; width: 100%; max-width: 400px; padding: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn 0.25s ease; }
-        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-box {
+            background: #fff; border-radius: 20px; width: 100%;
+            max-width: 400px; padding: 24px;
+            max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: modalIn .25s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 20px;
+        }
         .modal-header h3 { font-size: 18px; font-weight: 800; }
-        .close-btn { background: var(--bg); border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+        .close-btn {
+            background: var(--bg); border: none;
+            width: 32px; height: 32px; border-radius: 50%;
+            font-size: 18px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--muted); flex-shrink: 0;
+        }
         .form-group { margin-bottom: 16px; }
-        .form-group label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+        .form-group label {
+            display: block; margin-bottom: 6px; font-size: 12px;
+            font-weight: 700; color: var(--muted); text-transform: uppercase;
+        }
+        .form-group input, .form-group select { min-height: 42px; font-size: 14px; }
+
+        /* ── TOAST ── */
+        #toast {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 24px; border-radius: 40px; color: #fff;
+            font-weight: 600; font-size: 14px; z-index: 9999;
+            opacity: 0; transition: opacity .3s; pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            max-width: 90vw; text-align: center;
+        }
+
+        /* ── HAMBURGER ── */
+        .hamburger {
+            display: none; background: none; border: none;
+            font-size: 22px; color: var(--text); cursor: pointer;
+            padding: 4px;
+        }
 
         /* ── RESPONSIVE ── */
-        .hamburger { display: none; background: none; border: none; font-size: 22px; color: var(--text); cursor: pointer; }
-        
         @media (max-width: 900px) {
-            .sidebar { transform: translateX(-100%); }
+            .sidebar { transform: translateX(-100%); box-shadow: none; }
             .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,.1); }
-            .main { margin-left: 0; padding: 16px 14px 90px; }
+            .main { margin-left: 0; padding: 16px 14px calc(90px + env(safe-area-inset-bottom, 0px)); }
             .hamburger { display: block; }
-            
             .table-container { display: none; }
             .mobile-list { display: flex; }
+            .topbar h1 { font-size: 18px; }
+            .topbar .user span { display: none; }
+            .topbar .user { gap: 8px; }
+            .card { padding: 16px; }
+        }
+        @media (max-width: 480px) {
+            .topbar h1 { font-size: 17px; }
+            .progress-bar { height: 10px; margin-bottom: 16px; }
+            .modal-box { padding: 20px 18px; border-radius: 16px; }
         }
     </style>
 </head>
@@ -110,9 +289,9 @@
     <div class="sidebar-logo">
         <div class="logo-icon"><i class="ti ti-music"></i></div>
         <div class="logo-title">University of Embu Choir</div>
-        <div class="logo-sub">Attendance System ·</div>
+        <div class="logo-sub">Attendance System</div>
     </div>
-       
+
     <nav class="sidebar-nav">
         <div class="nav-section-label">Main</div>
         <a href="index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
@@ -132,8 +311,8 @@
         <a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
 
         <div class="nav-section-label">Committee</div>
-        <a href="executive.html" class="nav-item"><i class="fas fa-users-cog"></i> Executive Committee</a>
-        <a href="voice_reps.html" class="nav-item"><i class="fas fa-microphone"></i> Voice Leaders</a>
+        <a href="executive.html" class="nav-item"><i class="ti ti-users-group"></i> Executive Committee</a>
+        <a href="voice_reps.html" class="nav-item"><i class="ti ti-microphone"></i> Voice Leaders</a>
 
         <div class="nav-section-label">Recognition</div>
         <a href="hall-of-fame.html" class="nav-item"><i class="ti ti-trophy"></i> Hall of Fame</a>
@@ -150,8 +329,8 @@
 
 <main class="main">
     <div class="topbar">
-        <div style="display:flex;align-items:center;gap:12px">
-            <button class="hamburger" onclick="openSidebar()"><i class="ti ti-menu-2"></i></button>
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <button class="hamburger" onclick="openSidebar()" aria-label="Open menu"><i class="ti ti-menu-2"></i></button>
             <h1>Quick Edit List</h1>
         </div>
         <div class="user">
@@ -162,12 +341,12 @@
 
     <!-- PROGRESS -->
     <div class="card" style="margin-bottom:16px">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px;">
             <div>
                 <h3 style="font-size:16px;font-weight:800;">Voice Part Assignment</h3>
                 <p style="font-size:12.5px;color:var(--muted)">Changes are saved automatically.</p>
             </div>
-            <div style="text-align:right">
+            <div style="text-align:right;flex-shrink:0;">
                 <div style="font-size:18px;font-weight:800" id="progressText">0 / 0</div>
                 <div style="font-size:11px;color:var(--muted);text-transform:uppercase;font-weight:600">Assigned</div>
             </div>
@@ -183,7 +362,7 @@
 
     <!-- DESKTOP TABLE -->
     <div class="card table-container" style="padding:0;overflow:hidden">
-        <div style="overflow-x:auto">
+        <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
             <table class="edit-table" id="editTable">
                 <thead>
                     <tr>
@@ -213,7 +392,7 @@
     <div class="modal-box">
         <div class="modal-header">
             <h3>Edit Member</h3>
-            <button class="close-btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+            <button class="close-btn" onclick="closeModal()" aria-label="Close"><i class="ti ti-x"></i></button>
         </div>
         <div class="form-group">
             <label>Name</label>
@@ -259,10 +438,12 @@
     function openSidebar() {
         document.getElementById('sidebar').classList.add('open');
         document.getElementById('sidebarOverlay').classList.add('open');
+        document.body.classList.add('sidebar-open');
     }
     function closeSidebar() {
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('sidebarOverlay').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
     }
 
     let toastTimer;
@@ -271,7 +452,6 @@
         if (!t) {
             t = document.createElement('div');
             t.id = 'toast';
-            t.style.cssText = 'position:fixed; bottom:20px; left:50%; transform:translateX(-50%); padding:12px 24px; border-radius:40px; color:#fff; font-weight:600; font-size:14px; z-index:9999; opacity:0; transition:opacity .3s; pointer-events:none; box-shadow:0 8px 24px rgba(0,0,0,0.2);';
             document.body.appendChild(t);
         }
         clearTimeout(toastTimer);
@@ -295,35 +475,29 @@
             document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
             document.getElementById('userEmail').textContent = user.email;
             document.getElementById('topAvatar').textContent = name.charAt(0).toUpperCase();
-        } catch(e) { console.warn(e); }
+        } catch (e) { console.warn(e); }
     }
 
     async function init() {
         const { data: { session } } = await sb.auth.getSession();
         if (!session) { window.location.href = '../login.html'; return; }
-        
         await loadUserInfo();
         await loadMembers();
     }
 
     async function loadMembers() {
-        // 1. Fetch profiles for phone numbers
         const { data: profiles } = await sb.from('user_profiles').select('member_id, phone');
         profileData = {};
         (profiles || []).forEach(p => {
             if (p.member_id) profileData[p.member_id] = p;
         });
 
-        // 2. Fetch members
         const { data, error } = await sb.from('members')
             .select('*')
             .eq('status', 'active')
             .order('name');
 
-        if (error) {
-            toast(error.message, 'error');
-            return;
-        }
+        if (error) { toast(error.message, 'error'); return; }
 
         members = data || [];
         renderTable();
@@ -332,18 +506,15 @@
 
     function renderTable() {
         const q = document.getElementById('searchInput').value.toLowerCase().trim();
-        
-        // Filter logic
         let filtered = members;
         if (q) {
-            filtered = members.filter(m => 
-                m.name.toLowerCase().includes(q) ||
+            filtered = members.filter(m =>
+                (m.name || '').toLowerCase().includes(q) ||
                 (m.student_id && m.student_id.toLowerCase().includes(q)) ||
                 (m.email && m.email.toLowerCase().includes(q))
             );
         }
 
-        // ── RENDER DESKTOP TABLE ──
         const tbody = document.getElementById('tableBody');
         if (!filtered.length) {
             tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--muted)">No members found.</td></tr>';
@@ -351,11 +522,11 @@
             tbody.innerHTML = filtered.map(m => `
                 <tr>
                     <td>
-                        <strong>${m.name}</strong>
-                        <span class="member-id">${m.member_id}</span>
+                        <strong>${esc(m.name)}</strong>
+                        <span class="member-id">${esc(m.member_id)}</span>
                     </td>
                     <td>
-                        <input type="text" value="${m.student_id || ''}" 
+                        <input type="text" value="${esc(m.student_id || '')}"
                                onchange="updateField('${m.member_id}', 'student_id', this.value, this)" placeholder="Student ID">
                     </td>
                     <td>
@@ -370,13 +541,13 @@
                         </select>
                     </td>
                     <td>
-                        <input type="text" 
-                               value="${profileData[m.member_id]?.phone || m.contact || ''}" 
-                               onchange="updateField('${m.member_id}', 'contact', this.value, this)" 
+                        <input type="text"
+                               value="${esc(profileData[m.member_id]?.phone || m.contact || '')}"
+                               onchange="updateField('${m.member_id}', 'contact', this.value, this)"
                                placeholder="Phone">
                     </td>
                     <td>
-                        <input type="email" value="${m.email || ''}" 
+                        <input type="email" value="${esc(m.email || '')}"
                                onchange="updateField('${m.member_id}', 'email', this.value, this)" placeholder="Email">
                     </td>
                     <td>
@@ -388,7 +559,6 @@
             `).join('');
         }
 
-        // ── RENDER MOBILE LIST ──
         const mobileList = document.getElementById('mobileList');
         if (!filtered.length) {
             mobileList.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">No members found.</div>';
@@ -396,21 +566,23 @@
             mobileList.innerHTML = filtered.map(m => `
                 <div class="mobile-card" onclick="openModal('${m.member_id}')">
                     <div class="mobile-card-info">
-                        <h4>${m.name}</h4>
-                        <p>${m.voice_part || 'No voice part'} • ${m.student_id || m.member_id}</p>
+                        <h4>${esc(m.name)}</h4>
+                        <p>${esc(m.voice_part || 'No voice part')} • ${esc(m.student_id || m.member_id)}</p>
                     </div>
-                    <i class="ti ti-chevron-right" style="color:var(--muted); font-size:20px;"></i>
+                    <i class="ti ti-chevron-right" style="color:var(--muted); font-size:20px; flex-shrink:0;"></i>
                 </div>
             `).join('');
         }
     }
 
-    // ── DESKTOP AUTO-SAVE ──
+    function esc(s) {
+        if (!s) return '';
+        return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
     async function updateField(memberId, field, value, inputElement) {
         const memIndex = members.findIndex(m => m.member_id === memberId);
-        if (memIndex !== -1) {
-            members[memIndex][field] = value;
-        }
+        if (memIndex !== -1) members[memIndex][field] = value;
 
         const originalBg = inputElement.style.backgroundColor;
         inputElement.style.backgroundColor = '#d1fae5';
@@ -429,39 +601,34 @@
         }
     }
 
-    // ── MOBILE MODAL LOGIC ──
     function openModal(memberId) {
         currentModalMember = members.find(m => m.member_id === memberId);
         if (!currentModalMember) return;
 
         document.getElementById('modalName').textContent = currentModalMember.name;
         document.getElementById('modalMemberId').textContent = currentModalMember.member_id;
-        
         document.getElementById('modalStudentId').value = currentModalMember.student_id || '';
         document.getElementById('modalVoicePart').value = currentModalMember.voice_part || '';
         document.getElementById('modalPhone').value = profileData[memberId]?.phone || currentModalMember.contact || '';
         document.getElementById('modalEmail').value = currentModalMember.email || '';
 
         document.getElementById('editModal').classList.add('open');
+        document.body.classList.add('sidebar-open');
     }
 
     function closeModal() {
         document.getElementById('editModal').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
         currentModalMember = null;
     }
 
     async function saveModalField(field, value) {
         if (!currentModalMember) return;
-        
-        // Update local array
         currentModalMember[field] = value;
         const memIndex = members.findIndex(m => m.member_id === currentModalMember.member_id);
-        if (memIndex !== -1) {
-            members[memIndex][field] = value;
-        }
+        if (memIndex !== -1) members[memIndex][field] = value;
 
         if (field === 'voice_part') updateProgress();
-
         toast('Saving...', 'info');
 
         const { error } = await sb.from('members')
@@ -480,10 +647,10 @@
         const total = members.length;
         const assigned = members.filter(m => m.voice_part && m.voice_part.trim() !== '').length;
         const pct = total ? Math.round(assigned / total * 100) : 0;
-        
+
         document.getElementById('progressText').textContent = `${assigned} / ${total}`;
         document.getElementById('progressFill').style.width = `${pct}%`;
-        
+
         if (pct === 100) {
             document.getElementById('progressFill').style.background = 'var(--green)';
         } else if (pct > 0) {
@@ -493,12 +660,19 @@
         }
     }
 
-    // Close modal on outside click
     document.getElementById('editModal').addEventListener('click', function(e) {
         if (e.target === this) closeModal();
     });
 
     init();
+    window.openSidebar = openSidebar;
+    window.closeSidebar = closeSidebar;
+    window.doLogout = doLogout;
+    window.renderTable = renderTable;
+    window.updateField = updateField;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.saveModalField = saveModalField;
 </script>
 </body>
 </html>

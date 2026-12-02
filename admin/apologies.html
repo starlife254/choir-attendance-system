@@ -4,12 +4,11 @@
     <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
     <title>Manage Apologies | University of Embu Choir</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <!-- In ALL HTML files, use this -->
-<script src="/cache-helper.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="/cache-helper.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -23,232 +22,246 @@
             --text-primary: #0f172a; --text-secondary: #64748b; --text-tertiary: #94a3b8;
             --sidebar-w: 240px;
         }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); min-height: 100vh; display: flex; color: var(--text-primary); }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg); min-height: 100vh; min-height: 100dvh;
+            display: flex; color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        body.sidebar-open { overflow: hidden; }
 
-        .sidebar { width: var(--sidebar-w); min-height: 100vh; background: var(--surface); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; transition: transform .25s ease; }
-        .sidebar-logo { padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); }
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width: var(--sidebar-w); background: var(--surface);
+            border-right: 0.5px solid var(--border);
+            display: flex; flex-direction: column;
+            position: fixed; left: 0; top: 0; bottom: 0;
+            height: 100vh; height: 100dvh;
+            z-index: 60;
+            transition: transform .28s cubic-bezier(.4,0,.2,1);
+            overflow: hidden;
+        }
+        .sidebar-logo { padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); flex: 0 0 auto; }
         .logo-icon { width: 38px; height: 38px; background: var(--indigo); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
         .logo-icon i { color: #fff; font-size: 20px; }
         .logo-title { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
         .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-        .sidebar-nav { padding: 12px 8px; flex: 1; overflow-y: auto; }
+
+        .sidebar-nav {
+            flex: 1 1 auto; min-height: 0;
+            padding: 12px 8px;
+            overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
         .nav-section-label { font-size: 10px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .8px; padding: 10px 10px 4px; }
-        .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; text-decoration: none; color: var(--text-secondary); font-size: 13px; cursor: pointer; transition: background .12s, color .12s; margin-bottom: 2px; }
+        .nav-item {
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px; border-radius: 10px;
+            text-decoration: none; color: var(--text-secondary);
+            font-size: 13px; cursor: pointer;
+            transition: background .12s, color .12s; margin-bottom: 2px;
+        }
         .nav-item:hover { background: var(--bg); color: var(--text-primary); }
         .nav-item.active { background: var(--indigo-light); color: var(--indigo); font-weight: 600; }
         .nav-item i { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; }
-        .sidebar-bottom { padding: 12px 8px; border-top: 0.5px solid var(--border); }
+
+        .sidebar-bottom {
+            flex: 0 0 auto;
+            padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top: 0.5px solid var(--border);
+            background: var(--surface); z-index: 2;
+        }
         .user-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
         .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--indigo); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; }
         .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-        .user-role { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-        .logout-link { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; color: var(--red); font-size: 13px; cursor: pointer; margin-top: 4px; transition: background .12s; }
+        .user-role { font-size: 11px; color: var(--text-secondary); margin-top: 2px; text-transform: capitalize; }
+        .logout-link {
+            display: flex; align-items: center; gap: 8px;
+            padding: 9px 12px; border-radius: 10px;
+            color: var(--red); font-size: 13px; cursor: pointer;
+            margin-top: 4px; transition: background .12s;
+        }
         .logout-link:hover { background: var(--red-light); }
         .logout-link i { font-size: 17px; }
-        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 40; }
 
-        .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+        .sidebar-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.4); z-index: 55;
+            opacity: 0; transition: opacity .25s ease;
+            backdrop-filter: blur(2px);
+        }
+        .sidebar-overlay.open { display: block; opacity: 1; }
+
+        /* ── MAIN ── */
+        .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
+        .topbar {
+            background: var(--surface); border-bottom: 0.5px solid var(--border);
+            padding: 0 28px; height: 56px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 20;
+        }
         .topbar-left h2 { font-size: 16px; font-weight: 600; color: var(--text-primary); }
         .topbar-left p { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
         .topbar-right { display: flex; align-items: center; gap: 10px; }
-        .topbar-chip { background: var(--bg); border: 0.5px solid var(--border); border-radius: 40px; padding: 5px 12px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+        .topbar-chip {
+            background: var(--bg); border: 0.5px solid var(--border);
+            border-radius: 40px; padding: 5px 12px;
+            font-size: 12px; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 6px;
+        }
         .hamburger { display: none; background: none; border: none; font-size: 22px; color: var(--text-primary); cursor: pointer; padding: 4px; }
 
-        .content { padding: 24px 28px 40px; flex: 1; }
+        .content { padding: 24px 28px 40px; flex: 1; min-width: 0; }
 
         /* ── KPI CARDS ── */
         .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
         .kpi-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 14px; padding: 16px 18px; position: relative; overflow: hidden; border-left: 4px solid var(--indigo); }
         .kpi-card.amber { border-left-color: var(--amber); }
         .kpi-card.green { border-left-color: var(--green); }
-        .kpi-card.red { border-left-color: var(--red); }
+        .kpi-card.red   { border-left-color: var(--red); }
         .kpi-card .number { font-size: 28px; font-weight: 700; }
-        .kpi-card .label { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+        .kpi-card .label  { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
 
         /* ── FILTERS ── */
-        .filters-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px 18px; margin-bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-        .filter-select { padding: 8px 14px; border: 0.5px solid var(--border); border-radius: 10px; background: var(--bg); font-size: 13px; font-family: inherit; outline: none; cursor: pointer; }
-        .filter-select:focus { border-color: var(--indigo); }
-        .filter-select option { padding: 4px; }
-        .refresh-btn { padding: 8px 16px; border: none; border-radius: 10px; background: var(--indigo); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; }
-        .refresh-btn:hover { opacity: .88; }
-
-        .action-btn {
-            padding: 8px 18px;
-            border: none;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: opacity .15s;
-            font-family: inherit;
+        .filters-panel {
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 14px; padding: 14px 18px; margin-bottom: 20px;
+            display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
         }
-        .action-btn:hover { opacity: .85; }
-        .btn-amber { background: var(--amber); color: #fff; }
+        .filter-select {
+            padding: 8px 14px; border: 0.5px solid var(--border);
+            border-radius: 10px; background: var(--bg);
+            font-size: 13px; font-family: inherit;
+            outline: none; cursor: pointer;
+        }
+        .filter-select:focus { border-color: var(--indigo); }
+        .refresh-btn {
+            padding: 8px 16px; border: none; border-radius: 10px;
+            background: var(--indigo); color: #fff;
+            font-size: 13px; font-weight: 600; cursor: pointer;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .refresh-btn:hover { opacity: .88; }
 
         /* ── APOLOGY LIST ── */
         .apologies-list { display: flex; flex-direction: column; gap: 16px; }
-        
-        .apology-card { 
-            background: var(--surface); 
-            border: 0.5px solid var(--border); 
-            border-left: 4px solid var(--amber); 
-            border-radius: 14px; 
-            padding: 18px 20px; 
-            transition: box-shadow .15s;
-            position: relative;
+        .apology-card {
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-left: 4px solid var(--amber);
+            border-radius: 14px; padding: 18px 20px;
+            transition: box-shadow .15s; position: relative;
         }
         .apology-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
         .apology-card.approved { border-left-color: var(--green); }
         .apology-card.rejected { border-left-color: var(--red); }
-        .apology-card.pending { border-left-color: var(--amber); }
+        .apology-card.pending  { border-left-color: var(--amber); }
 
-        /* Card Header */
-        .apology-header { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: flex-start; 
-            flex-wrap: wrap; 
-            gap: 10px; 
-            margin-bottom: 12px; 
+        .apology-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .apology-member { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .apology-avatar {
+            width: 42px; height: 42px; border-radius: 50%;
+            background: var(--indigo-light);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; color: var(--indigo); font-size: 16px; flex-shrink: 0;
         }
-        .apology-member { display: flex; align-items: center; gap: 12px; }
-        .apology-avatar { 
-            width: 42px; height: 42px; 
-            border-radius: 50%; 
-            background: var(--indigo-light); 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            font-weight: 700; 
-            color: var(--indigo);
-            font-size: 16px;
-            flex-shrink: 0;
-        }
-        .apology-member-info { display: flex; flex-direction: column; }
+        .apology-member-info { display: flex; flex-direction: column; min-width: 0; }
         .apology-member-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
         .apology-member-meta { font-size: 12px; color: var(--text-secondary); display: flex; gap: 12px; flex-wrap: wrap; }
         .apology-member-meta span { display: flex; align-items: center; gap: 4px; }
         .apology-member-meta i { font-size: 13px; }
 
         .apology-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-        .type-badge { 
-            display: inline-flex; 
-            align-items: center; 
-            gap: 4px; 
-            padding: 3px 12px; 
-            border-radius: 40px; 
-            font-size: 11px; 
-            font-weight: 700; 
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
+        .type-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 3px 12px; border-radius: 40px;
+            font-size: 11px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.3px;
         }
         .type-badge.late { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
         .type-badge.absent { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
 
-        .status-badge { padding: 4px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; }
+        .status-badge { padding: 4px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; white-space: nowrap; }
         .status-pending  { background: var(--amber-light); color: #d97706; }
-        .status-approved { background: var(--green-light);  color: #059669; }
-        .status-rejected { background: var(--red-light);    color: #dc2626; }
+        .status-approved { background: var(--green-light); color: #059669; }
+        .status-rejected { background: var(--red-light);   color: #dc2626; }
 
-        /* Card Body */
-        .apody-body { margin-top: 10px; }
         .apology-details { background: var(--bg); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
         .apology-details p { margin: 5px 0; font-size: 13px; color: var(--text-primary); display: flex; gap: 6px; flex-wrap: wrap; }
         .apology-details p strong { color: var(--text-secondary); min-width: 90px; }
-        .apology-reason { 
-            background: var(--bg); 
-            padding: 10px 14px; 
-            border-radius: 10px; 
-            margin-bottom: 10px;
-            border-left: 3px solid var(--indigo);
+        .apology-reason {
+            background: var(--bg); padding: 10px 14px; border-radius: 10px;
+            margin-bottom: 10px; border-left: 3px solid var(--indigo);
         }
         .apology-reason .label { font-size: 11px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.5px; }
-        .apology-reason .text { font-size: 14px; color: var(--text-primary); margin-top: 3px; }
+        .apology-reason .text { font-size: 14px; color: var(--text-primary); margin-top: 3px; word-break: break-word; }
 
-        /* Admin Actions */
         .admin-actions { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
-        .admin-note { 
-            width: 100%; 
-            padding: 10px 14px; 
-            border: 0.5px solid var(--border); 
-            border-radius: 10px; 
-            margin-top: 10px; 
-            font-family: inherit; 
-            font-size: 13px; 
-            resize: vertical; 
-            outline: none; 
-            background: var(--bg); 
-            transition: border-color .15s;
+        .admin-note {
+            width: 100%; padding: 10px 14px;
+            border: 0.5px solid var(--border); border-radius: 10px;
+            margin-top: 10px; font-family: inherit; font-size: 13px;
+            resize: vertical; outline: none; background: var(--bg);
+            transition: border-color .15s; color: var(--text-primary);
+            min-height: 60px;
         }
         .admin-note:focus { border-color: var(--indigo); }
 
         .action-btns { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
-        .approve-btn { 
-            padding: 8px 24px; 
-            background: var(--green); 
-            color: #fff; 
-            border: none; 
-            border-radius: 40px; 
-            cursor: pointer; 
-            font-weight: 600; 
-            font-size: 13px; 
-            display: inline-flex; 
-            align-items: center; 
-            gap: 6px; 
+        .approve-btn, .reject-btn {
+            padding: 8px 24px; border: none; border-radius: 40px;
+            cursor: pointer; font-weight: 600; font-size: 13px;
+            display: inline-flex; align-items: center; gap: 6px;
             transition: opacity .15s, transform .1s;
+            color: #fff; font-family: inherit;
         }
-        .reject-btn { 
-            padding: 8px 24px; 
-            background: var(--red);   
-            color: #fff; 
-            border: none; 
-            border-radius: 40px; 
-            cursor: pointer; 
-            font-weight: 600; 
-            font-size: 13px; 
-            display: inline-flex; 
-            align-items: center; 
-            gap: 6px; 
-            transition: opacity .15s, transform .1s;
-        }
+        .approve-btn { background: var(--green); }
+        .reject-btn  { background: var(--red); }
         .approve-btn:hover, .reject-btn:hover { opacity: .88; transform: scale(1.02); }
         .approve-btn:active, .reject-btn:active { transform: scale(0.97); }
 
         .empty-state { text-align: center; padding: 48px 20px; font-size: 13px; color: var(--text-tertiary); }
         .empty-state i { font-size: 32px; display: block; margin-bottom: 10px; }
 
-        .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); justify-content: space-around; padding: 8px 16px env(safe-area-inset-bottom, 12px); box-shadow: 0 -1px 0 var(--border); z-index: 50; }
-        .bottom-nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-secondary); font-size: 10px; gap: 3px; padding: 6px 12px; border-radius: 40px; }
+        /* ── BOTTOM NAV ── */
+        .bottom-nav {
+            display: none; position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(255,255,255,0.96);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            justify-content: space-around;
+            padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+            box-shadow: 0 -1px 0 var(--border); z-index: 50;
+        }
+        .bottom-nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-secondary);
+            font-size: 10px; gap: 3px;
+            padding: 6px 12px; border-radius: 40px;
+        }
         .bottom-nav-item i { font-size: 22px; }
         .bottom-nav-item.active { color: var(--indigo); background: var(--indigo-light); }
 
-        /* ── PENDING COUNT BADGE ── */
-        .pending-count-badge {
-            background: var(--amber);
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            padding: 2px 10px;
-            border-radius: 40px;
-            margin-left: 8px;
-        }
+        button { cursor: pointer; touch-action: manipulation; }
 
+        /* ── RESPONSIVE ── */
         @media (max-width: 1024px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.12); }
-            .sidebar-overlay.open { display: block; }
             .hamburger { display: block; }
             .main { margin-left: 0; }
-            .content { padding: 16px 16px 90px; }
-            .topbar { padding: 0 16px; }
+            .content { padding: 16px 16px 96px; }
+            .topbar { padding: 0 16px; height: 52px; }
+            .topbar-left h2 { font-size: 15px; }
+            .topbar-left p { font-size: 11px; }
             .bottom-nav { display: flex; }
             .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .kpi-card .number { font-size: 22px; }
             .filters-panel { flex-direction: column; align-items: stretch; }
             .refresh-btn { justify-content: center; }
             .apology-header { flex-direction: column; }
@@ -257,77 +270,11 @@
         }
         @media (max-width: 480px) {
             .kpi-grid { grid-template-columns: 1fr 1fr; }
-            .apology-card { padding: 14px 14px; }
+            .apology-card { padding: 14px; }
             .action-btns { flex-direction: column; }
             .action-btns button { width: 100%; justify-content: center; }
+            .apology-member-meta { font-size: 11px; gap: 8px; }
         }
-        button { cursor: pointer; touch-action: manipulation; }
-        .sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;           /* prevents whole sidebar from scrolling */
-    padding: 20px 14px 0;       /* remove bottom padding so footer sits flush */
-    box-sizing: border-box;
-}
-
-/* The nav itself scrolls */
-.sidebar-nav {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-bottom: 12px;
-    min-height: 0;              /* CRITICAL — allows flex-child to shrink below content height */
-    -webkit-overflow-scrolling: touch;
-}
-
-/* Hide scrollbar for cleaner look (optional) */
-.sidebar-nav::-webkit-scrollbar { width: 4px; }
-.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-
-/* The footer stays pinned */
-.sidebar-bottom,
-.sidebar-foot {
-    flex: 0 0 auto;             /* do not grow, do not shrink */
-    padding: 14px 8px calc(14px + env(safe-area-inset-bottom, 12px));
-    border-top: 0.5px solid #1e293b;
-    background: #e9e9e9;        /* match sidebar so nav items don't show behind */
-    z-index: 2;
-    position: relative;
-}
-
-/* Also pin the brand/logo at the top */
-.sidebar-logo,
-.brand {
-    flex: 0 0 auto;
-}
-
-/* Ensure user card and logout link don't overflow */
-.sidebar-bottom .user-card,
-.sidebar-foot .user-card {
-    margin-bottom: 8px;
-}
-
-.sidebar-bottom .logout-link,
-.sidebar-foot .logout-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    color: #ef4444;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.sidebar-bottom .logout-link:hover,
-.sidebar-foot .logout-link:hover {
-    background: rgba(239, 68, 68, 0.15);
-}
     </style>
 </head>
 <body>
@@ -338,9 +285,9 @@
     <div class="sidebar-logo">
         <div class="logo-icon"><i class="ti ti-music"></i></div>
         <div class="logo-title">University of Embu Choir</div>
-        <div class="logo-sub">Attendance System ·</div>
+        <div class="logo-sub">Attendance System</div>
     </div>
-       
+
     <nav class="sidebar-nav">
         <div class="nav-section-label">Main</div>
         <a href="index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
@@ -355,14 +302,14 @@
         <a href="manage-members.html" class="nav-item"><i class="ti ti-user-edit"></i> Manage members</a>
         <a href="confirm-payments.html" class="nav-item"><i class="ti ti-cash"></i> Confirm penalties</a>
         <a href="finance.html" class="nav-item"><i class="ti ti-currency-dollar"></i> Finance Management</a>
-            <a href="registration-fees.html" class="nav-item">
-    <i class="ti ti-id-badge"></i> Registration Fees
-</a>
-<a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
-<a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+        <a href="registration-fees.html" class="nav-item"><i class="ti ti-id-badge"></i> Registration Fees</a>
+        <a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
+        <a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+
         <div class="nav-section-label">Committee</div>
-        <a href="executive.html" class="nav-item"><i class="fas fa-users-cog"></i> Executive Committee</a>
-        <a href="voice_reps.html" class="nav-item"><i class="fas fa-microphone"></i> Voice Leaders</a>
+        <a href="executive.html" class="nav-item"><i class="ti ti-users-group"></i> Executive Committee</a>
+        <a href="voice_reps.html" class="nav-item"><i class="ti ti-microphone"></i> Voice Leaders</a>
+
         <div class="nav-section-label">Recognition</div>
         <a href="hall-of-fame.html" class="nav-item"><i class="ti ti-trophy"></i> Hall of Fame</a>
     </nav>
@@ -378,9 +325,9 @@
 
 <div class="main">
     <header class="topbar">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
             <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="ti ti-menu-2"></i></button>
-            <div class="topbar-left">
+            <div class="topbar-left" style="min-width:0;">
                 <h2>Manage Apologies</h2>
                 <p>Review and approve member absence requests</p>
             </div>
@@ -390,22 +337,10 @@
 
     <main class="content">
         <div class="kpi-grid" id="summaryStats">
-            <div class="kpi-card amber">
-                <div class="number" id="pendingCount">—</div>
-                <div class="label">⏳ Pending</div>
-            </div>
-            <div class="kpi-card green">
-                <div class="number" id="approvedCount">—</div>
-                <div class="label">✅ Approved</div>
-            </div>
-            <div class="kpi-card red">
-                <div class="number" id="rejectedCount">—</div>
-                <div class="label">❌ Rejected</div>
-            </div>
-            <div class="kpi-card">
-                <div class="number" id="totalCount">—</div>
-                <div class="label">📋 Total</div>
-            </div>
+            <div class="kpi-card amber"><div class="number" id="pendingCount">—</div><div class="label">⏳ Pending</div></div>
+            <div class="kpi-card green"><div class="number" id="approvedCount">—</div><div class="label">✅ Approved</div></div>
+            <div class="kpi-card red"><div class="number" id="rejectedCount">—</div><div class="label">❌ Rejected</div></div>
+            <div class="kpi-card"><div class="number" id="totalCount">—</div><div class="label">📋 Total</div></div>
         </div>
 
         <div class="filters-panel">
@@ -446,10 +381,26 @@
 
     function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
     function tick() { document.getElementById('topTime').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
-    setInterval(tick,1000); tick();
-    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open'); }
-    function closeSidebar()  { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
-    async function doLogout() { try { await supabaseClient.auth.signOut(); } catch {} window.location.href = '../login.html';}
+    setInterval(tick, 1000); tick();
+
+    function toggleSidebar() {
+        const s = document.getElementById('sidebar');
+        const o = document.getElementById('sidebarOverlay');
+        const open = !s.classList.contains('open');
+        s.classList.toggle('open', open);
+        o.classList.toggle('open', open);
+        document.body.classList.toggle('sidebar-open', open);
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
+    }
+    async function doLogout() {
+        try { await supabaseClient.auth.signOut(); } catch {}
+        window.location.href = '../login.html';
+    }
+
     async function loadUserInfo() {
         try {
             const { data: { user } } = await supabaseClient.auth.getUser();
@@ -458,29 +409,35 @@
             document.getElementById('userName').textContent = name;
             document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
             const { data: p } = await supabaseClient.from('user_profiles').select('*').eq('user_id', user.id).single();
-            if (p) { if (p.full_name) { const f=p.full_name.split(' ')[0]; document.getElementById('userName').textContent=f; document.getElementById('userAvatar').textContent=f.charAt(0).toUpperCase(); } if (p.role) document.getElementById('userRole').textContent=p.role; }
+            if (p) {
+                if (p.full_name) {
+                    const f = p.full_name.split(' ')[0];
+                    document.getElementById('userName').textContent = f;
+                    document.getElementById('userAvatar').textContent = f.charAt(0).toUpperCase();
+                }
+                if (p.role) document.getElementById('userRole').textContent = p.role;
+            }
         } catch(e) { console.warn(e); }
     }
 
     async function loadApologies() {
         const statusFilter = document.getElementById('statusFilter').value;
         const typeFilter = document.getElementById('typeFilter').value;
-        
+
         let query = supabaseClient
             .from('apology_requests')
             .select('*, members(member_id, name, voice_part)')
             .order('created_at', { ascending: false });
-            
+
         if (statusFilter !== 'all') query = query.eq('status', statusFilter);
         if (typeFilter !== 'all') query = query.eq('apology_type', typeFilter);
-        
+
         const { data: apologies, error } = await query;
-        if (error) { 
-            document.getElementById('apologiesList').innerHTML = `<div class="empty-state"><i class="ti ti-alert-circle"></i> Error: ${escapeHtml(error.message)}</div>`; 
-            return; 
+        if (error) {
+            document.getElementById('apologiesList').innerHTML = `<div class="empty-state"><i class="ti ti-alert-circle"></i> Error: ${escapeHtml(error.message)}</div>`;
+            return;
         }
 
-        // ── UPDATE KPIs ──
         const pending  = apologies?.filter(a => a.status === 'pending').length  || 0;
         const approved = apologies?.filter(a => a.status === 'approved').length || 0;
         const rejected = apologies?.filter(a => a.status === 'rejected').length || 0;
@@ -491,7 +448,6 @@
         document.getElementById('rejectedCount').textContent = rejected;
         document.getElementById('totalCount').textContent    = total;
 
-        // ── PENDING BADGE ──
         const badgeEl = document.getElementById('pendingBadge');
         if (pending > 0) {
             badgeEl.innerHTML = `⏳ <strong>${pending}</strong> pending review`;
@@ -501,17 +457,14 @@
             badgeEl.style.color = 'var(--green)';
         }
 
-        if (!apologies?.length) { 
-            document.getElementById('apologiesList').innerHTML = '<div class="empty-state"><i class="ti ti-mood-happy"></i> No apology requests found.</div>'; 
-            return; 
+        if (!apologies?.length) {
+            document.getElementById('apologiesList').innerHTML = '<div class="empty-state"><i class="ti ti-mood-happy"></i> No apology requests found.</div>';
+            return;
         }
 
-        // ── SORT: Pending first, then by date (newest first) ──
         const sorted = [...apologies].sort((a, b) => {
-            // Pending first
             if (a.status === 'pending' && b.status !== 'pending') return -1;
             if (b.status === 'pending' && a.status !== 'pending') return 1;
-            // Then by date (newest first)
             return new Date(b.created_at) - new Date(a.created_at);
         });
 
@@ -520,24 +473,15 @@
             const typeIcon = isLate ? '⏰' : '❌';
             const typeLabel = isLate ? 'Late Arrival' : 'Absent';
             const typeClass = isLate ? 'late' : 'absent';
-            
-            const statusClass = a.status === 'pending' ? 'status-pending' : 
-                               a.status === 'approved' ? 'status-approved' : 'status-rejected';
-            const cardClass = a.status === 'pending' ? 'pending' : 
-                             a.status === 'approved' ? 'approved' : 'rejected';
-            
+            const statusClass = a.status === 'pending' ? 'status-pending' : a.status === 'approved' ? 'status-approved' : 'status-rejected';
+            const cardClass = a.status === 'pending' ? 'pending' : a.status === 'approved' ? 'approved' : 'rejected';
             const memberName = a.members?.name || 'Unknown';
             const voicePart = a.members?.voice_part || '—';
             const initial = memberName.charAt(0).toUpperCase();
 
-            // Format date
             const dateObj = new Date(a.created_at);
-            const submittedDate = dateObj.toLocaleDateString('en-US', { 
-                month: 'short', day: 'numeric', year: 'numeric' 
-            });
-            const submittedTime = dateObj.toLocaleTimeString('en-US', { 
-                hour: '2-digit', minute: '2-digit' 
-            });
+            const submittedDate = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            const submittedTime = dateObj.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 
             return `
                 <div class="apology-card ${cardClass}" id="apology-${a.id}">
@@ -562,39 +506,34 @@
                         </div>
                     </div>
 
-                    <div class="apody-body">
-                        <div class="apology-reason">
-                            <div class="label"><i class="ti ti-file-description"></i> Reason</div>
-                            <div class="text">${escapeHtml(a.reason) || 'No reason provided'}</div>
-                        </div>
-
-                        <div class="apology-details">
-                            <p>
-                                <strong><i class="ti ti-clock"></i> Submitted:</strong> 
-                                ${submittedDate} at ${submittedTime}
-                            </p>
-                            ${a.admin_notes ? `<p><strong><i class="ti ti-note"></i> Admin note:</strong> ${escapeHtml(a.admin_notes)}</p>` : ''}
-                        </div>
-
-                        ${a.status === 'pending' ? `
-                            <div class="admin-actions">
-                                <textarea id="note-${a.id}" class="admin-note" placeholder="Add optional admin note (visible to member)…"></textarea>
-                                <div class="action-btns">
-                                    <button class="approve-btn" onclick="updateApology('${a.id}', 'approved')">
-                                        <i class="ti ti-check"></i> Approve
-                                    </button>
-                                    <button class="reject-btn" onclick="updateApology('${a.id}', 'rejected')">
-                                        <i class="ti ti-x"></i> Reject
-                                    </button>
-                                </div>
-                            </div>
-                        ` : `
-                            <div style="margin-top:10px; font-size:12px; color:var(--text-tertiary); display:flex; gap:12px; flex-wrap:wrap;">
-                                ${a.status === 'approved' ? `<span><i class="ti ti-check" style="color:var(--green)"></i> Approved on ${a.updated_at ? new Date(a.updated_at).toLocaleDateString() : '—'}</span>` : ''}
-                                ${a.status === 'rejected' ? `<span><i class="ti ti-x" style="color:var(--red)"></i> Rejected on ${a.updated_at ? new Date(a.updated_at).toLocaleDateString() : '—'}</span>` : ''}
-                            </div>
-                        `}
+                    <div class="apology-reason">
+                        <div class="label"><i class="ti ti-file-description"></i> Reason</div>
+                        <div class="text">${escapeHtml(a.reason) || 'No reason provided'}</div>
                     </div>
+
+                    <div class="apology-details">
+                        <p><strong><i class="ti ti-clock"></i> Submitted:</strong> ${submittedDate} at ${submittedTime}</p>
+                        ${a.admin_notes ? `<p><strong><i class="ti ti-note"></i> Admin note:</strong> ${escapeHtml(a.admin_notes)}</p>` : ''}
+                    </div>
+
+                    ${a.status === 'pending' ? `
+                        <div class="admin-actions">
+                            <textarea id="note-${a.id}" class="admin-note" placeholder="Add optional admin note (visible to member)…"></textarea>
+                            <div class="action-btns">
+                                <button class="approve-btn" onclick="updateApology('${a.id}', 'approved')">
+                                    <i class="ti ti-check"></i> Approve
+                                </button>
+                                <button class="reject-btn" onclick="updateApology('${a.id}', 'rejected')">
+                                    <i class="ti ti-x"></i> Reject
+                                </button>
+                            </div>
+                        </div>
+                    ` : `
+                        <div style="margin-top:10px; font-size:12px; color:var(--text-tertiary); display:flex; gap:12px; flex-wrap:wrap;">
+                            ${a.status === 'approved' ? `<span><i class="ti ti-check" style="color:var(--green)"></i> Approved on ${a.updated_at ? new Date(a.updated_at).toLocaleDateString() : '—'}</span>` : ''}
+                            ${a.status === 'rejected' ? `<span><i class="ti ti-x" style="color:var(--red)"></i> Rejected on ${a.updated_at ? new Date(a.updated_at).toLocaleDateString() : '—'}</span>` : ''}
+                        </div>
+                    `}
                 </div>
             `;
         }).join('');
@@ -603,86 +542,62 @@
     async function updateApology(id, status) {
         const apologyId = String(id).trim();
         const note = document.getElementById(`note-${apologyId}`)?.value || '';
-        
+
         try {
-            // Fetch the apology
             const { data: apology, error: fetchError } = await supabaseClient
-                .from('apology_requests')
-                .select('*')
-                .eq('id', apologyId)
-                .single();
-                
-            if (fetchError) { 
-                alert('❌ Error fetching apology: ' + fetchError.message); 
-                return; 
-            }
-            
-            // Update the apology status
+                .from('apology_requests').select('*').eq('id', apologyId).single();
+
+            if (fetchError) { alert('❌ Error fetching apology: ' + fetchError.message); return; }
+
             const { error: updateError } = await supabaseClient
                 .from('apology_requests')
-                .update({ 
-                    status: status, 
-                    admin_notes: note,
-                    updated_at: new Date().toISOString()
-                })
+                .update({ status, admin_notes: note, updated_at: new Date().toISOString() })
                 .eq('id', apology.id);
-                
-            if (updateError) { 
+
+            if (updateError) {
                 console.error('Update error:', updateError);
-                alert('❌ Error updating apology: ' + updateError.message); 
-                return; 
+                alert('❌ Error updating apology: ' + updateError.message);
+                return;
             }
-            
+
             if (status === 'approved') {
-              const attendanceStatus = apology.apology_type === 'late' ? 'Late' : 'Absent';
-                
-                // Check if attendance record exists
+                const attendanceStatus = apology.apology_type === 'late' ? 'Late' : 'Absent';
+
                 const { data: existingAttendance } = await supabaseClient
-                    .from('attendance')
-                    .select('*')
+                    .from('attendance').select('*')
                     .eq('member_id', apology.member_id)
                     .eq('date', apology.date)
                     .eq('session', apology.session)
                     .maybeSingle();
-                    
+
                 if (existingAttendance) {
-                    await supabaseClient
-                        .from('attendance')
-                        .update({ 
-                            status: attendanceStatus, 
-                            has_apology: true, 
-                            apology_approved: true
-                        })
+                    await supabaseClient.from('attendance')
+                        .update({ status: attendanceStatus, has_apology: true, apology_approved: true })
                         .eq('id', existingAttendance.id);
                 } else {
-                    await supabaseClient
-                        .from('attendance')
-                        .insert({ 
-                            member_id: apology.member_id, 
-                            date: apology.date, 
-                            session: apology.session, 
-                            status: attendanceStatus, 
-                            has_apology: true, 
-                            apology_approved: true, 
-                            marked_at: new Date().toISOString() 
-                        });
+                    await supabaseClient.from('attendance').insert({
+                        member_id: apology.member_id,
+                        date: apology.date,
+                        session: apology.session,
+                        status: attendanceStatus,
+                        has_apology: true,
+                        apology_approved: true,
+                        marked_at: new Date().toISOString()
+                    });
                 }
-                
-                // ✅ Delete any existing penalty for this date
-                await supabaseClient
-                    .from('penalties')
+
+                await supabaseClient.from('penalties')
                     .delete()
                     .eq('member_id', apology.member_id)
                     .eq('date', apology.date)
                     .eq('session', apology.session);
-                
+
                 alert(`✅ Apology approved! ${apology.apology_type === 'late' ? 'Late marked with apology.' : 'Absence excused and penalty removed.'}`);
             } else {
                 alert(`❌ Apology rejected.`);
             }
-            
+
             loadApologies();
-            
         } catch (error) {
             console.error('Error in updateApology:', error);
             alert('❌ Error: ' + error.message);
@@ -703,7 +618,6 @@
     window.loadApologies = loadApologies;
     window.updateApology = updateApology;
     window.doLogout = doLogout;
-        window.doLogout = logout;   // ← add this
 </script>
 </body>
 </html>

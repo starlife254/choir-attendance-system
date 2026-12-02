@@ -4,171 +4,269 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
     <title>Members View | University of Embu Choir</title>
-    
-    <!-- Libraries -->
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <script src="/cache-helper.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
-    
+
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
         :root {
-            --indigo: #4f46e5;
-            --indigo-light: #eef2ff;
-            --green: #10b981;
-            --green-light: #d1fae5;
-            --amber: #f59e0b;
-            --amber-light: #fef9c3;
-            --red: #ef4444;
-            --red-light: #fee2e2;
-            --bg: #f8fafc;
-            --surface: #ffffff;
-            --border: rgba(0,0,0,0.08);
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --text-tertiary: #94a3b8;
-            --sidebar-w: 240px;
+            --indigo:#4f46e5; --indigo-light:#eef2ff;
+            --green:#10b981; --green-light:#d1fae5;
+            --amber:#f59e0b; --amber-light:#fef9c3;
+            --red:#ef4444; --red-light:#fee2e2;
+            --bg:#f8fafc; --surface:#ffffff;
+            --border:rgba(0,0,0,0.08);
+            --text-primary:#0f172a; --text-secondary:#64748b; --text-tertiary:#94a3b8;
+            --sidebar-w:240px;
         }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); min-height: 100vh; display: flex; color: var(--text-primary); }
-
-        /* Sidebar */
-        .sidebar { width: var(--sidebar-w); min-height: 100vh; background: var(--surface); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; transition: transform .25s ease; }
-        .sidebar-logo { padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); }
-        .logo-icon { width: 38px; height: 38px; background: var(--indigo); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
-        .logo-icon i { color: #fff; font-size: 20px; }
-        .logo-title { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
-        .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-        .sidebar-nav { padding: 12px 8px; flex: 1; overflow-y: auto; }
-        .nav-section-label { font-size: 10px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .8px; padding: 10px 10px 4px; }
-        .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; text-decoration: none; color: var(--text-secondary); font-size: 13px; cursor: pointer; transition: background .12s, color .12s; margin-bottom: 2px; }
-        .nav-item:hover { background: var(--bg); color: var(--text-primary); }
-        .nav-item.active { background: var(--indigo-light); color: var(--indigo); font-weight: 600; }
-        .nav-item i { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; }
-        .sidebar-bottom { padding: 12px 8px; border-top: 0.5px solid var(--border); }
-        .user-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
-        .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--indigo); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; overflow: hidden; }
-        .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-        .user-role { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-        .logout-link { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; color: var(--red); font-size: 13px; cursor: pointer; margin-top: 4px; transition: background .12s; }
-        .logout-link:hover { background: var(--red-light); }
-        .logout-link i { font-size: 17px; }
-        .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 40; }
-
-        /* Main & Topbar */
-        .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
-        .topbar { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
-        .topbar-left h2 { font-size: 16px; font-weight: 600; color: var(--text-primary); }
-        .topbar-left p { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
-        .topbar-right { display: flex; align-items: center; gap: 10px; }
-        .topbar-chip { background: var(--bg); border: 0.5px solid var(--border); border-radius: 40px; padding: 5px 12px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
-        .hamburger { display: none; background: none; border: none; font-size: 22px; color: var(--text-primary); cursor: pointer; padding: 4px; }
-
-        /* Content */
-        .content { padding: 24px 28px 40px; flex: 1; }
-        .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-        .page-head h2 { font-size: 18px; font-weight: 700; }
-        .page-head p { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
-
-        /* Summary Stats */
-        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
-        .summary .s { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; }
-        .summary .s .icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
-        .summary .s .icon.blue { background: #dbeafe; color: #1d4ed8; }
-        .summary .s .icon.green { background: var(--green-light); color: #047857; }
-        .summary .s .icon.red { background: var(--red-light); color: #b91c1c; }
-        .summary .s .icon.amber { background: var(--amber-light); color: #b45309; }
-        .summary .s .v { font-size: 22px; font-weight: 800; line-height: 1; color: var(--text-primary); }
-        .summary .s .l { font-size: 11.5px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
-
-        /* Table & Filters */
-        .card { background: var(--surface); border-radius: 16px; padding: 20px; border: 0.5px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.03); }
-        .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
-        input, select { padding: 9px 14px; border: 0.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 13px; background: var(--bg); color: var(--text-primary); outline: none; transition: border-color .15s; }
-        input:focus, select:focus { border-color: var(--indigo); }
-        .search-input { flex: 1; min-width: 220px; }
-        
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 12px 16px; text-align: left; border-bottom: 0.5px solid var(--border); }
-        th { background: var(--bg); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); font-weight: 700; position: sticky; top: 0; z-index: 1; }
-        tr:hover td { background: #f8fafc; }
-        .pill { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
-        .pill.blue { background: var(--indigo-light); color: var(--indigo); }
-        
-        /* Registration Status */
-        .reg-status { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; white-space: nowrap; }
-        .reg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
-        .reg-dot.on { background: var(--green); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
-        .reg-dot.off { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
-        .reg-status.on { color: #065f46; }
-        .reg-status.off { color: #991b1b; }
-
-        /* Buttons */
-        .action-btn { padding: 9px 18px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: opacity .15s, transform .1s; }
-        .action-btn:hover { opacity: .88; }
-        .action-btn:active { transform: scale(0.97); }
-        .btn-indigo { background: var(--indigo); color: #fff; }
-        .btn-outline { background: transparent; border: 0.5px solid var(--border); color: var(--text-primary); }
-        .btn-outline:hover { background: var(--bg); }
-
-        /* Modals */
-        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
-        .modal-overlay.open { display: flex; }
-        .modal-box { background: var(--surface); border-radius: 20px; padding: 28px 24px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn 0.25s ease; }
-        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .modal-header h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .modal-close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-tertiary); }
-        .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 20px 0 10px; }
-        .section-title:first-child { margin-top: 0; }
-
-        /* Download Modal Specifics */
-        .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-        .option-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: .15s; position: relative; }
-        .option-card:hover { border-color: var(--indigo-light); background: #fafbff; }
-        .option-card.selected { border-color: var(--indigo); background: #f0f6ff; }
-        .option-card .title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
-        .option-card .desc { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
-        .option-card .check { position: absolute; top: 10px; right: 10px; color: var(--indigo); display: none; font-size: 16px; }
-        .option-card.selected .check { display: block; }
-        
-        .chk-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
-        .chk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: .1s; border: 1px solid transparent; }
-        .chk:hover { background: var(--bg); }
-        .chk input { width: auto; margin: 0; }
-        .chk span { user-select: none; }
-        .chk input:checked + span { font-weight: 600; color: var(--indigo); }
-        
-        .field-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
-        .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
-        .field label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
-        
-        /* Mobile */
-        .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); justify-content: space-around; padding: 8px 16px env(safe-area-inset-bottom, 12px); box-shadow: 0 -1px 0 var(--border); z-index: 50; }
-        .bottom-nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-secondary); font-size: 10px; gap: 3px; padding: 6px 12px; border-radius: 40px; }
-        .bottom-nav-item i { font-size: 22px; }
-        .bottom-nav-item.active { color: var(--indigo); background: var(--indigo-light); }
-
-        @media (max-width: 900px) {
-            .sidebar { transform: translateX(-100%); }
-            .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.12); }
-            .sidebar-overlay.open { display: block; }
-            .hamburger { display: block; }
-            .main { margin-left: 0; }
-            .content { padding: 16px 16px 90px; }
-            .topbar { padding: 0 16px; }
-            .bottom-nav { display: flex; }
-            .summary { grid-template-columns: 1fr 1fr; }
-            .modal-box { padding: 20px 16px; }
-            table { display: block; overflow-x: auto; white-space: nowrap; }
+        html, body { height: 100%; }
+        body {
+            font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background:var(--bg); min-height:100vh; min-height:100dvh;
+            display:flex; color:var(--text-primary); overflow-x:hidden;
         }
-        @media (max-width: 480px) { .summary { grid-template-columns: 1fr; } }
-        
-        .hidden { display: none !important; }
-        button { cursor: pointer; touch-action: manipulation; }
+        body.sidebar-open { overflow: hidden; }
+
+        /* ── SIDEBAR ── */
+        .sidebar {
+            width:var(--sidebar-w); background:var(--surface);
+            border-right:0.5px solid var(--border);
+            display:flex; flex-direction:column;
+            position:fixed; left:0; top:0; bottom:0;
+            height:100vh; height:100dvh;
+            z-index:60; overflow:hidden;
+            transition:transform .28s cubic-bezier(.4,0,.2,1);
+        }
+        .sidebar-logo { flex:0 0 auto; padding:20px 16px 16px; border-bottom:0.5px solid var(--border); }
+        .logo-icon { width:38px; height:38px; background:var(--indigo); border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:10px; }
+        .logo-icon i { color:#fff; font-size:20px; }
+        .logo-title { font-size:13px; font-weight:600; color:var(--text-primary); line-height:1.4; }
+        .logo-sub { font-size:11px; color:var(--text-secondary); margin-top:2px; }
+
+        .sidebar-nav {
+            flex:1 1 auto; min-height:0;
+            padding:12px 8px;
+            overflow-y:auto; overflow-x:hidden;
+            -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+        }
+        .sidebar-nav::-webkit-scrollbar { width:4px; }
+        .sidebar-nav::-webkit-scrollbar-track { background:transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background:#cbd5e1; border-radius:4px; }
+
+        .nav-section-label { font-size:10px; font-weight:600; color:var(--text-tertiary); text-transform:uppercase; letter-spacing:.8px; padding:10px 10px 4px; }
+        .nav-item {
+            display:flex; align-items:center; gap:10px;
+            padding:9px 12px; border-radius:10px;
+            text-decoration:none; color:var(--text-secondary);
+            font-size:13px; cursor:pointer;
+            transition:background .12s, color .12s; margin-bottom:2px;
+        }
+        .nav-item:hover { background:var(--bg); color:var(--text-primary); }
+        .nav-item.active { background:var(--indigo-light); color:var(--indigo); font-weight:600; }
+        .nav-item i { font-size:17px; width:20px; text-align:center; flex-shrink:0; }
+
+        .sidebar-bottom {
+            flex:0 0 auto;
+            padding:12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-top:0.5px solid var(--border);
+            background:var(--surface); z-index:2;
+        }
+        .user-card { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:var(--bg); }
+        .user-avatar { width:34px; height:34px; border-radius:50%; background:var(--indigo); display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; font-weight:600; flex-shrink:0; overflow:hidden; }
+        .user-avatar img { width:100%; height:100%; object-fit:cover; }
+        .user-name { font-size:13px; font-weight:600; color:var(--text-primary); }
+        .user-role { font-size:11px; color:var(--text-secondary); margin-top:2px; text-transform:capitalize; }
+        .logout-link {
+            display:flex; align-items:center; gap:8px;
+            padding:9px 12px; border-radius:10px;
+            color:var(--red); font-size:13px; cursor:pointer;
+            margin-top:4px; transition:background .12s;
+        }
+        .logout-link:hover { background:var(--red-light); }
+        .logout-link i { font-size:17px; }
+
+        .sidebar-overlay {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,0.4); z-index:55;
+            opacity:0; transition:opacity .25s ease;
+            backdrop-filter:blur(2px);
+        }
+        .sidebar-overlay.open { display:block; opacity:1; }
+
+        /* ── MAIN ── */
+        .main {
+            margin-left:var(--sidebar-w); flex:1;
+            min-height:100vh; min-height:100dvh;
+            display:flex; flex-direction:column; min-width:0;
+        }
+        .topbar {
+            background:var(--surface); border-bottom:0.5px solid var(--border);
+            padding:0 28px; height:56px;
+            display:flex; align-items:center; justify-content:space-between;
+            position:sticky; top:0; z-index:20;
+        }
+        .topbar-left h2 { font-size:16px; font-weight:600; color:var(--text-primary); }
+        .topbar-left p { font-size:12px; color:var(--text-secondary); margin-top:1px; }
+        .topbar-right { display:flex; align-items:center; gap:10px; }
+        .topbar-chip { background:var(--bg); border:0.5px solid var(--border); border-radius:40px; padding:5px 12px; font-size:12px; color:var(--text-secondary); display:flex; align-items:center; gap:6px; }
+        .hamburger { display:none; background:none; border:none; font-size:22px; color:var(--text-primary); cursor:pointer; padding:4px; }
+
+        /* ── CONTENT ── */
+        .content { padding:24px 28px 40px; flex:1; min-width:0; }
+        .page-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
+        .page-head h2 { font-size:18px; font-weight:700; }
+        .page-head p { font-size:12.5px; color:var(--text-secondary); margin-top:2px; }
+
+        /* ── SUMMARY ── */
+        .summary { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; margin-bottom:20px; }
+        .summary .s { background:var(--surface); border:0.5px solid var(--border); border-radius:12px; padding:16px; display:flex; align-items:center; gap:12px; min-width:0; }
+        .summary .s .icon { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+        .summary .s .icon.blue { background:#dbeafe; color:#1d4ed8; }
+        .summary .s .icon.green { background:var(--green-light); color:#047857; }
+        .summary .s .icon.red { background:var(--red-light); color:#b91c1c; }
+        .summary .s .icon.amber { background:var(--amber-light); color:#b45309; }
+        .summary .s .v { font-size:22px; font-weight:800; line-height:1; color:var(--text-primary); }
+        .summary .s .l { font-size:11.5px; color:var(--text-secondary); font-weight:600; text-transform:uppercase; letter-spacing:.04em; margin-top:2px; }
+
+        /* ── CARD / TABLE ── */
+        .card { background:var(--surface); border-radius:16px; padding:20px; border:0.5px solid var(--border); box-shadow:0 1px 3px rgba(0,0,0,.03); }
+        .filters { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+        input, select {
+            padding:9px 14px; border:0.5px solid var(--border);
+            border-radius:10px; font-family:inherit; font-size:13px;
+            background:var(--bg); color:var(--text-primary);
+            outline:none; transition:border-color .15s;
+        }
+        input:focus, select:focus { border-color:var(--indigo); }
+        .search-input { flex:1; min-width:220px; }
+
+        .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        table { width:100%; border-collapse:collapse; font-size:13px; min-width:820px; }
+        th, td { padding:12px 16px; text-align:left; border-bottom:0.5px solid var(--border); }
+        th { background:var(--bg); font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--text-secondary); font-weight:700; position:sticky; top:0; z-index:1; white-space:nowrap; }
+        tr:hover td { background:#f8fafc; }
+        .pill { padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; display:inline-block; }
+        .pill.blue { background:var(--indigo-light); color:var(--indigo); }
+
+        /* ── REG STATUS ── */
+        .reg-status { display:inline-flex; align-items:center; font-size:12px; font-weight:600; white-space:nowrap; }
+        .reg-dot { width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; vertical-align:middle; }
+        .reg-dot.on { background:var(--green); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+        .reg-dot.off { background:var(--red); box-shadow:0 0 0 3px rgba(239,68,68,.15); }
+        .reg-status.on { color:#065f46; }
+        .reg-status.off { color:#991b1b; }
+
+        /* ── BUTTONS ── */
+        .action-btn {
+            padding:9px 18px; border:none; border-radius:10px;
+            font-size:13px; font-weight:600; cursor:pointer;
+            display:inline-flex; align-items:center; gap:7px;
+            transition:opacity .15s, transform .1s;
+            font-family:inherit; white-space:nowrap;
+        }
+        .action-btn:hover { opacity:.88; }
+        .action-btn:active { transform:scale(0.97); }
+        .action-btn:disabled { opacity:.5; cursor:not-allowed; }
+        .btn-indigo { background:var(--indigo); color:#fff; }
+        .btn-outline { background:transparent; border:0.5px solid var(--border); color:var(--text-primary); }
+        .btn-outline:hover { background:var(--bg); }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display:none; position:fixed; inset:0;
+            background:rgba(0,0,0,0.45); backdrop-filter:blur(4px);
+            z-index:200; align-items:center; justify-content:center; padding:20px;
+        }
+        .modal-overlay.open { display:flex; }
+        .modal-box {
+            background:var(--surface); border-radius:20px; padding:28px 24px;
+            max-width:640px; width:100%;
+            max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px);
+            overflow-y:auto; -webkit-overflow-scrolling:touch;
+            box-shadow:0 20px 60px rgba(0,0,0,0.2);
+            animation:modalIn 0.25s ease;
+        }
+        @keyframes modalIn { from { opacity:0; transform:scale(0.95) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+        .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; gap:10px; }
+        .modal-header h3 { font-size:18px; font-weight:700; display:flex; align-items:center; gap:8px; min-width:0; }
+        .modal-close-btn { background:none; border:none; font-size:24px; cursor:pointer; color:var(--text-tertiary); line-height:1; padding:0 4px; flex-shrink:0; }
+        .section-title { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--text-secondary); margin:20px 0 10px; }
+        .section-title:first-child { margin-top:0; }
+
+        /* ── DOWNLOAD OPTIONS ── */
+        .option-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; }
+        .option-card {
+            background:var(--surface); border:1.5px solid var(--border);
+            border-radius:10px; padding:14px; cursor:pointer;
+            transition:.15s; position:relative; min-height:64px;
+        }
+        .option-card:hover { border-color:var(--indigo-light); background:#fafbff; }
+        .option-card.selected { border-color:var(--indigo); background:#f0f6ff; }
+        .option-card .title { font-weight:700; font-size:13px; display:flex; align-items:center; gap:6px; }
+        .option-card .desc { font-size:11.5px; color:var(--text-secondary); margin-top:4px; line-height:1.4; }
+        .option-card .check { position:absolute; top:10px; right:10px; color:var(--indigo); display:none; font-size:16px; }
+        .option-card.selected .check { display:block; }
+
+        .chk-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:6px; }
+        .chk { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:13px; transition:.1s; border:1px solid transparent; min-height:38px; }
+        .chk:hover { background:var(--bg); }
+        .chk input { width:auto; margin:0; }
+        .chk span { user-select:none; }
+        .chk input:checked + span { font-weight:600; color:var(--indigo); }
+
+        .field-row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+        .field { display:flex; flex-direction:column; gap:4px; flex:1; min-width:160px; }
+        .field label { font-size:11px; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.04em; }
+
+        /* ── BOTTOM NAV ── */
+        .bottom-nav {
+            display:none; position:fixed; bottom:0; left:0; right:0;
+            background:rgba(255,255,255,0.96);
+            backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+            justify-content:space-around;
+            padding:8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+            box-shadow:0 -1px 0 var(--border); z-index:50;
+        }
+        .bottom-nav-item { display:flex; flex-direction:column; align-items:center; text-decoration:none; color:var(--text-secondary); font-size:10px; gap:3px; padding:6px 12px; border-radius:40px; }
+        .bottom-nav-item i { font-size:22px; }
+        .bottom-nav-item.active { color:var(--indigo); background:var(--indigo-light); }
+
+        .hidden { display:none !important; }
+        button { cursor:pointer; touch-action:manipulation; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width:900px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); box-shadow:4px 0 24px rgba(0,0,0,0.12); }
+            .hamburger { display:block; }
+            .main { margin-left:0; }
+            .content { padding:16px 16px calc(90px + env(safe-area-inset-bottom, 0px)); }
+            .topbar { padding:0 16px; height:52px; }
+            .topbar-left h2 { font-size:15px; }
+            .topbar-left p { font-size:11px; }
+            .bottom-nav { display:flex; }
+            .summary { grid-template-columns:1fr 1fr; }
+            .modal-box { padding:20px 16px; border-radius:16px; }
+            .card { padding:16px; }
+        }
+        @media (max-width:480px) {
+            .summary { grid-template-columns:1fr 1fr; gap:8px; }
+            .summary .s { padding:12px; }
+            .summary .s .icon { width:34px; height:34px; font-size:17px; }
+            .summary .s .v { font-size:18px; }
+            .summary .s .l { font-size:10.5px; }
+            .option-grid { grid-template-columns:1fr 1fr; }
+            .chk-list { grid-template-columns:1fr; }
+            .field-row { flex-direction:column; align-items:stretch; }
+            .field { min-width:100%; }
+        }
     </style>
 </head>
 <body>
@@ -179,9 +277,9 @@
     <div class="sidebar-logo">
         <div class="logo-icon"><i class="ti ti-music"></i></div>
         <div class="logo-title">University of Embu Choir</div>
-        <div class="logo-sub">Attendance System ·</div>
+        <div class="logo-sub">Attendance System</div>
     </div>
-       
+
     <nav class="sidebar-nav">
         <div class="nav-section-label">Main</div>
         <a href="index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
@@ -199,11 +297,11 @@
         <a href="registration-fees.html" class="nav-item"><i class="ti ti-id-badge"></i> Registration Fees</a>
         <a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
         <a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
-        
+
         <div class="nav-section-label">Committee</div>
-        <a href="executive.html" class="nav-item"><i class="fas fa-users-cog"></i> Executive Committee</a>
-        <a href="voice_reps.html" class="nav-item"><i class="fas fa-microphone"></i> Voice Leaders</a>
-        
+        <a href="executive.html" class="nav-item"><i class="ti ti-users-group"></i> Executive Committee</a>
+        <a href="voice_reps.html" class="nav-item"><i class="ti ti-microphone"></i> Voice Leaders</a>
+
         <div class="nav-section-label">Recognition</div>
         <a href="hall-of-fame.html" class="nav-item"><i class="ti ti-trophy"></i> Hall of Fame</a>
     </nav>
@@ -219,9 +317,9 @@
 
 <div class="main">
     <header class="topbar">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
             <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="ti ti-menu-2"></i></button>
-            <div class="topbar-left">
+            <div class="topbar-left" style="min-width:0;">
                 <h2>Members</h2>
                 <p>View, search, and export the choir roster</p>
             </div>
@@ -230,7 +328,6 @@
     </header>
 
     <main class="content">
-        <!-- Page Header -->
         <div class="page-head">
             <div>
                 <h2>Member Roster</h2>
@@ -241,7 +338,6 @@
             </button>
         </div>
 
-        <!-- Summary Stats -->
         <div class="summary">
             <div class="s">
                 <div class="icon blue"><i class="ti ti-users"></i></div>
@@ -273,7 +369,6 @@
             </div>
         </div>
 
-        <!-- Filters & Table -->
         <div class="card">
             <div class="filters">
                 <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by name, email, phone, department..." oninput="renderTable()">
@@ -292,38 +387,37 @@
                     <option value="pending">⚠️ Not registered only</option>
                 </select>
             </div>
-            <div style="overflow-x:auto">
-          <table id="memberTable">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>System ID</th>
-            <th>Actual Reg No.</th>
-            <th>System Email</th>
-            <th>Actual Email</th>
-            <th>M-Pesa Number</th>
-            <th>M-Pesa Name</th>
-            <th>Voice</th>
-            <th>Sign-up</th>
-        </tr>
-    </thead>
-    <tbody id="tableBody">
-        <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-secondary)">Loading members...</td></tr>
-    </tbody>
-</table>
+            <div class="table-wrap">
+                <table id="memberTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>System ID</th>
+                            <th>Actual Reg No.</th>
+                            <th>System Email</th>
+                            <th>Actual Email</th>
+                            <th>M-Pesa Number</th>
+                            <th>M-Pesa Name</th>
+                            <th>Voice</th>
+                            <th>Sign-up</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-secondary)">Loading members...</td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </main>
 </div>
 
-<!-- DOWNLOAD MODAL -->
 <div class="modal-overlay" id="downloadModal">
     <div class="modal-box">
         <div class="modal-header">
             <h3><i class="ti ti-download"></i> Download Member List</h3>
-            <button class="modal-close-btn" onclick="closeDownloadModal()">&times;</button>
+            <button class="modal-close-btn" onclick="closeDownloadModal()" aria-label="Close">&times;</button>
         </div>
-        
+
         <div class="section-title">1 · Choose what to include</div>
         <div class="option-grid" id="scopeOptions">
             <div class="option-card selected" data-scope="active">
@@ -357,20 +451,20 @@
             </div>
         </div>
 
-               <div class="section-title">2 · Columns to include</div>
-<div class="chk-list">
-    <label class="chk"><input type="checkbox" checked data-col="name"><span>Full Name</span></label>
-    <label class="chk"><input type="checkbox" checked data-col="member_id"><span>System ID</span></label>
-    <label class="chk"><input type="checkbox" checked data-col="actual_reg_number"><span>Actual Reg No.</span></label>
-    <label class="chk"><input type="checkbox" checked data-col="voice_part"><span>Voice Part</span></label>
-    <label class="chk"><input type="checkbox" checked data-col="department"><span>Department</span></label>
-    <label class="chk"><input type="checkbox" data-col="email"><span>System Email</span></label>
-    <label class="chk"><input type="checkbox" data-col="actual_email"><span>Actual Email</span></label>
-    <label class="chk"><input type="checkbox" data-col="contact"><span>Phone</span></label>
-    <label class="chk"><input type="checkbox" data-col="mpesa_number"><span>M-Pesa Number</span></label>
-    <label class="chk"><input type="checkbox" data-col="mpesa_name"><span>M-Pesa Name</span></label>
-    <label class="chk"><input type="checkbox" data-col="registration"><span>Sign-up Status</span></label>
-</div>
+        <div class="section-title">2 · Columns to include</div>
+        <div class="chk-list">
+            <label class="chk"><input type="checkbox" checked data-col="name"><span>Full Name</span></label>
+            <label class="chk"><input type="checkbox" checked data-col="member_id"><span>System ID</span></label>
+            <label class="chk"><input type="checkbox" checked data-col="actual_reg_number"><span>Actual Reg No.</span></label>
+            <label class="chk"><input type="checkbox" checked data-col="voice_part"><span>Voice Part</span></label>
+            <label class="chk"><input type="checkbox" checked data-col="department"><span>Department</span></label>
+            <label class="chk"><input type="checkbox" data-col="email"><span>System Email</span></label>
+            <label class="chk"><input type="checkbox" data-col="actual_email"><span>Actual Email</span></label>
+            <label class="chk"><input type="checkbox" data-col="contact"><span>Phone</span></label>
+            <label class="chk"><input type="checkbox" data-col="mpesa_number"><span>M-Pesa Number</span></label>
+            <label class="chk"><input type="checkbox" data-col="mpesa_name"><span>M-Pesa Name</span></label>
+            <label class="chk"><input type="checkbox" data-col="registration"><span>Sign-up Status</span></label>
+        </div>
 
         <div class="section-title">3 · Format &amp; sort</div>
         <div class="field-row">
@@ -420,58 +514,58 @@
 
     let allMembers = [];
 
-    // ── INIT ──
+    function esc(s) { if (!s) return ''; return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
     function tick() { document.getElementById('topTime').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
     setInterval(tick, 1000); tick();
 
-    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open'); }
-    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+    function toggleSidebar() {
+        const s = document.getElementById('sidebar');
+        const o = document.getElementById('sidebarOverlay');
+        const open = !s.classList.contains('open');
+        s.classList.toggle('open', open);
+        o.classList.toggle('open', open);
+        document.body.classList.toggle('sidebar-open', open);
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
+    }
     async function doLogout() { try { await sb.auth.signOut(); } catch {} window.location.href = '../login.html'; }
 
     async function init() {
-        // Auth Check
         const { data: { session } } = await sb.auth.getSession();
         if (!session) { window.location.href = '../login.html'; return; }
-
-        // Load User info
         const name = session.user.email?.split('@')[0] || 'Admin';
         document.getElementById('userName').textContent = name;
         document.getElementById('userAvatar').innerHTML = `<span>${name.charAt(0).toUpperCase()}</span>`;
-
-        // Load Data
         await loadMembers();
     }
 
-    // ── LOAD DATA ──
     async function loadMembers() {
-        // 1. Fetch all non-admin members
         const { data: members, error } = await sb.from('members')
             .select('*')
             .neq('role', 'admin')
             .order('name');
-            
+
         if (error) {
-            document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--red);padding:30px">Error loading members</td></tr>`;
+            document.getElementById('tableBody').innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--red);padding:30px">Error loading members</td></tr>`;
             return;
         }
-        
+
         allMembers = members || [];
 
-        // 2. Fetch user_members to find who has registered
         const { data: links } = await sb.from('user_members').select('member_id');
         const registeredSet = new Set((links || []).map(l => l.member_id));
 
-        // 3. Attach registration flag to each member
-        allMembers.forEach(m => {
-            m._registered = registeredSet.has(m.member_id);
-        });
+        allMembers.forEach(m => { m._registered = registeredSet.has(m.member_id); });
 
         renderTable();
         updateStats();
     }
 
     function updateStats() {
-        // Stats computed against ACTIVE members only
         const active = allMembers.filter(m => m.status === 'active');
         const total = active.length;
         const regCount = active.filter(m => m._registered).length;
@@ -484,7 +578,7 @@
         document.getElementById('statRate').textContent = rate + '%';
     }
 
-           function renderTable() {
+    function renderTable() {
         const q = (document.getElementById('searchInput').value || '').toLowerCase();
         const vf = document.getElementById('voiceFilter').value;
         const sf = document.getElementById('statusFilter').value;
@@ -501,14 +595,14 @@
 
         document.getElementById('tableBody').innerHTML = rows.map(m => `
             <tr onclick="location.href='member-detail.html?id=${encodeURIComponent(m.member_id)}'" style="cursor:pointer">
-                <td><strong>${m.name}</strong></td>
-                <td><span style="color:var(--text-secondary)">${m.member_id}</span></td>
-                <td>${m.actual_reg_number || '<span style="color:var(--text-tertiary)">—</span>'}</td>
-                <td>${m.email || '—'}</td>
-                <td>${m.actual_email || '<span style="color:var(--text-tertiary)">—</span>'}</td>
-                <td>${m.mpesa_number || '<span style="color:var(--text-tertiary)">—</span>'}</td>
-                <td>${m.mpesa_name || '<span style="color:var(--text-tertiary)">—</span>'}</td>
-                <td><span class="pill blue">${m.voice_part || '—'}</span></td>
+                <td><strong>${esc(m.name)}</strong></td>
+                <td><span style="color:var(--text-secondary)">${esc(m.member_id)}</span></td>
+                <td>${m.actual_reg_number ? esc(m.actual_reg_number) : '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td>${m.email ? esc(m.email) : '—'}</td>
+                <td>${m.actual_email ? esc(m.actual_email) : '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td>${m.mpesa_number ? esc(m.mpesa_number) : '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td>${m.mpesa_name ? esc(m.mpesa_name) : '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td><span class="pill blue">${esc(m.voice_part || '—')}</span></td>
                 <td>
                     ${m._registered
                         ? '<span class="reg-status on"><span class="reg-dot on"></span>Registered</span>'
@@ -518,15 +612,10 @@
         `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text-secondary);padding:30px">No members found matching your filters.</td></tr>';
     }
 
-    // ── DOWNLOAD LOGIC ──
     let currentScope = 'active';
 
-    function openDownloadModal() { 
-        document.getElementById('downloadModal').classList.add('open'); 
-    }
-    function closeDownloadModal() { 
-        document.getElementById('downloadModal').classList.remove('open'); 
-    }
+    function openDownloadModal() { document.getElementById('downloadModal').classList.add('open'); }
+    function closeDownloadModal() { document.getElementById('downloadModal').classList.remove('open'); }
 
     document.querySelectorAll('#scopeOptions .option-card').forEach(card => {
         card.addEventListener('click', () => {
@@ -549,7 +638,6 @@
         const preview = document.getElementById('previewBox');
 
         try {
-            // 1. Determine Scope
             let q = sb.from('members').select('*');
             if (currentScope === 'active') q = q.eq('status', 'active').neq('role', 'admin');
             else if (currentScope === 'alumni') q = q.eq('status', 'alumni');
@@ -564,20 +652,16 @@
             if (error) throw error;
             if (!members || !members.length) throw new Error('No members matched your filters.');
 
-            // 2. Fetch Registration Links
             const { data: links } = await sb.from('user_members').select('member_id');
             const regSet = new Set((links || []).map(l => l.member_id));
             members.forEach(m => { m._registered = regSet.has(m.member_id); });
 
-            // 3. Determine Columns
             const cols = [...document.querySelectorAll('.chk input[type=checkbox]:checked')].map(c => c.dataset.col);
             if (!cols.length) throw new Error('Pick at least one column to include.');
 
-            // 4. Sort Data
             const sortKey = document.getElementById('sortSelect').value;
             members.sort((a, b) => String(a[sortKey] || '').localeCompare(String(b[sortKey] || '')));
 
-            // 5. Generate File
             const format = document.getElementById('formatSelect').value;
             const scopeLabel = {
                 active: 'Active Members',
@@ -602,8 +686,7 @@
         }
     }
 
-    /* ---------- Column labels ---------- */
-          const COL_LABELS = {
+    const COL_LABELS = {
         member_id: 'System ID',
         actual_reg_number: 'Actual Reg No.',
         name: 'Full Name',
@@ -622,17 +705,15 @@
         return m[c] ?? '';
     }
 
-    /* ---------- CSV ---------- */
     function exportCSV(members, cols, scopeLabel) {
         const header = cols.map(c => COL_LABELS[c] || c);
         const rows = members.map(m => cols.map(c => cellValue(m, c)));
-        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
-        const csv = [header, ...rows].map(r => r.map(esc).join(',')).join('\r\n');
+        const escCsv = v => `"${String(v).replace(/"/g, '""')}"`;
+        const csv = [header, ...rows].map(r => r.map(escCsv).join(',')).join('\r\n');
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
         triggerDownload(blob, filename('csv', scopeLabel));
     }
 
-    /* ---------- PDF helpers ---------- */
     function pdfHeader(doc, scopeLabel, total) {
         const pageW = doc.internal.pageSize.getWidth();
         doc.setFillColor(79, 70, 229);
@@ -688,7 +769,7 @@
         doc.save(filename('pdf', scopeLabel));
     }
 
-            function exportPDFSimple(members, cols, scopeLabel) {
+    function exportPDFSimple(members, cols, scopeLabel) {
         const { jsPDF } = window.jspdf;
         const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
         let y = pdfHeader(doc, scopeLabel, members.length);
@@ -716,14 +797,14 @@
             if (cols.includes('contact') && m.contact) line2.push(`☎ ${m.contact}`);
             if (cols.includes('mpesa_number') && m.mpesa_number) line2.push(`📱 MPesa: ${m.mpesa_number}`);
             if (cols.includes('registration')) line2.push(m._registered ? '✓ Registered' : '✗ Not registered');
-            
+
             if (line2.length) {
                 doc.setTextColor(100, 116, 139); doc.setFontSize(9);
                 doc.text(line2.join('   '), 22, y);
                 doc.setFontSize(10); doc.setTextColor(30, 41, 59);
                 y += 5;
             }
-            
+
             const line3 = [];
             if (cols.includes('mpesa_name') && m.mpesa_name) line3.push(`👤 MPesa Name: ${m.mpesa_name}`);
             if (line3.length) {
@@ -738,7 +819,7 @@
         pdfFooter(doc);
         doc.save(filename('pdf-list', scopeLabel));
     }
-    /* ---------- Utils ---------- */
+
     function filename(ext, scopeLabel) {
         const d = new Date().toISOString().slice(0, 10);
         const safe = scopeLabel.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
@@ -753,8 +834,15 @@
         setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
     }
 
-    // Start
     init();
+
+    window.doLogout = doLogout;
+    window.toggleSidebar = toggleSidebar;
+    window.closeSidebar = closeSidebar;
+    window.renderTable = renderTable;
+    window.openDownloadModal = openDownloadModal;
+    window.closeDownloadModal = closeDownloadModal;
+    window.generateDownload = generateDownload;
 </script>
 </body>
 </html>

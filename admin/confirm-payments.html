@@ -4,243 +4,155 @@
     <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
     <title>Confirm Penalties | University of Embu Choir</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="/cache-helper.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
-        *, *::before, *::after {
-            margin: 0; padding: 0;
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         :root {
-            --indigo: #4f46e5;
-            --indigo-light: #eef2ff;
-            --indigo-mid: #818cf8;
-            --green: #10b981;
-            --green-light: #d1fae5;
-            --amber: #f59e0b;
-            --amber-light: #fef9c3;
-            --red: #ef4444;
-            --red-light: #fee2e2;
-            --purple: #7c3aed;
-            --purple-light: #ede9fe;
-            --bg: #f8fafc;
-            --surface: #ffffff;
+            --indigo: #4f46e5; --indigo-light: #eef2ff; --indigo-mid: #818cf8;
+            --green: #10b981; --green-light: #d1fae5;
+            --amber: #f59e0b; --amber-light: #fef9c3;
+            --red: #ef4444; --red-light: #fee2e2;
+            --purple: #7c3aed; --purple-light: #ede9fe;
+            --bg: #f8fafc; --surface: #ffffff;
             --border: rgba(0,0,0,0.08);
-            --text-primary: #0f172a;
-            --text-secondary: #64748b;
-            --text-tertiary: #94a3b8;
+            --text-primary: #0f172a; --text-secondary: #64748b; --text-tertiary: #94a3b8;
             --sidebar-w: 240px;
         }
 
+        html, body { height: 100%; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: var(--bg);
-            min-height: 100vh;
-            display: flex;
-            color: var(--text-primary);
+            background: var(--bg); min-height: 100vh; min-height: 100dvh;
+            display: flex; color: var(--text-primary);
+            overflow-x: hidden;
         }
+        body.sidebar-open { overflow: hidden; }
 
-        /* ═══════════════════════════════════
-           SIDEBAR
-           ═══════════════════════════════════ */
+        /* ── SIDEBAR ── */
         .sidebar {
-            width: var(--sidebar-w);
-            min-height: 100vh;
-            background: var(--surface);
+            width: var(--sidebar-w); background: var(--surface);
             border-right: 0.5px solid var(--border);
             display: flex; flex-direction: column;
             position: fixed; left: 0; top: 0; bottom: 0;
-            z-index: 50;
-            transition: transform .25s ease;
+            height: 100vh; height: 100dvh;
+            z-index: 60;
+            transition: transform .28s cubic-bezier(.4,0,.2,1);
+            overflow: hidden;
         }
-
-        .sidebar-logo {
-            padding: 20px 16px 16px;
-            border-bottom: 0.5px solid var(--border);
-        }
-
-        .logo-icon {
-            width: 38px; height: 38px;
-            background: var(--indigo); border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 10px;
-        }
-
+        .sidebar-logo { padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); flex: 0 0 auto; }
+        .logo-icon { width: 38px; height: 38px; background: var(--indigo); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
         .logo-icon i { color: #fff; font-size: 20px; }
         .logo-title { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
         .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
 
-        .sidebar-nav { padding: 12px 8px; flex: 1; overflow-y: auto; }
-
-        .nav-section-label {
-            font-size: 10px; font-weight: 600;
-            color: var(--text-tertiary);
-            text-transform: uppercase; letter-spacing: .8px;
-            padding: 10px 10px 4px;
+        .sidebar-nav {
+            flex: 1 1 auto; min-height: 0;
+            padding: 12px 8px;
+            overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
         }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
+        .nav-section-label { font-size: 10px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: .8px; padding: 10px 10px 4px; }
         .nav-item {
             display: flex; align-items: center; gap: 10px;
             padding: 9px 12px; border-radius: 10px;
             text-decoration: none; color: var(--text-secondary);
             font-size: 13px; cursor: pointer;
-            transition: background .12s, color .12s;
-            margin-bottom: 2px;
+            transition: background .12s, color .12s; margin-bottom: 2px;
         }
-
         .nav-item:hover { background: var(--bg); color: var(--text-primary); }
-
-        .nav-item.active {
-            background: var(--indigo-light);
-            color: var(--indigo); font-weight: 600;
-        }
-
+        .nav-item.active { background: var(--indigo-light); color: var(--indigo); font-weight: 600; }
         .nav-item i { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; }
 
         .sidebar-bottom {
-            padding: 12px 8px;
+            flex: 0 0 auto;
+            padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
             border-top: 0.5px solid var(--border);
+            background: var(--surface); z-index: 2;
         }
-
-        .user-card {
-            display: flex; align-items: center; gap: 10px;
-            padding: 10px 12px; border-radius: 10px;
-            background: var(--bg);
-        }
-
-        .user-avatar {
-            width: 34px; height: 34px; border-radius: 50%;
-            background: var(--indigo);
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0;
-        }
-
+        .user-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg); }
+        .user-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--indigo); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0; }
         .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
         .user-role { font-size: 11px; color: var(--text-secondary); margin-top: 2px; text-transform: capitalize; }
-
         .logout-link {
             display: flex; align-items: center; gap: 8px;
             padding: 9px 12px; border-radius: 10px;
-            color: var(--red);
-            font-size: 13px; cursor: pointer;
-            margin-top: 4px;
-            transition: background .12s;
+            color: var(--red); font-size: 13px; cursor: pointer;
+            margin-top: 4px; transition: background .12s;
         }
-
         .logout-link:hover { background: var(--red-light); }
         .logout-link i { font-size: 17px; }
 
         .sidebar-overlay {
             display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.35); z-index: 40;
+            background: rgba(0,0,0,0.4); z-index: 55;
+            opacity: 0; transition: opacity .25s ease;
+            backdrop-filter: blur(2px);
         }
+        .sidebar-overlay.open { display: block; opacity: 1; }
 
-        /* ═══════════════════════════════════
-           MAIN
-           ═══════════════════════════════════ */
-        .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+        /* ── MAIN ── */
+        .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; min-width: 0; }
 
         .topbar {
-            background: var(--surface);
-            border-bottom: 0.5px solid var(--border);
+            background: var(--surface); border-bottom: 0.5px solid var(--border);
             padding: 0 28px; height: 56px;
             display: flex; align-items: center; justify-content: space-between;
-            position: sticky; top: 0; z-index: 10;
+            position: sticky; top: 0; z-index: 20;
         }
-
         .topbar-left h2 { font-size: 16px; font-weight: 600; color: var(--text-primary); }
         .topbar-left p { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
-
         .topbar-right { display: flex; align-items: center; gap: 10px; }
-
         .topbar-chip {
             background: var(--bg); border: 0.5px solid var(--border);
             border-radius: 40px; padding: 5px 12px;
             font-size: 12px; color: var(--text-secondary);
             display: flex; align-items: center; gap: 6px;
         }
+        .hamburger { display: none; background: none; border: none; font-size: 22px; color: var(--text-primary); cursor: pointer; padding: 4px; }
 
-        .hamburger {
-            display: none; background: none; border: none;
-            font-size: 22px; color: var(--text-primary);
-            cursor: pointer; padding: 4px;
-        }
+        .content { padding: 24px 28px 40px; flex: 1; min-width: 0; }
 
-        .content { padding: 24px 28px 40px; flex: 1; }
-
-        /* ═══════════════════════════════════
-           KPI CARDS
-           ═══════════════════════════════════ */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-
+        /* ── KPI ── */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
         .kpi-card {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px;
-            padding: 16px 18px;
-            position: relative; overflow: hidden;
-            transition: box-shadow .15s;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 16px; padding: 16px 18px;
+            position: relative; overflow: hidden; transition: box-shadow .15s;
         }
-
-        .kpi-card::before {
-            content: '';
-            position: absolute; left: 0; top: 0; bottom: 0;
-            width: 3px; border-radius: 3px 0 0 3px;
-        }
-
+        .kpi-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; border-radius: 3px 0 0 3px; }
         .kpi-card.indigo::before { background: var(--indigo); }
         .kpi-card.amber::before  { background: var(--amber);  }
         .kpi-card.green::before  { background: var(--green);  }
         .kpi-card.red::before    { background: var(--red);    }
-
-        .kpi-label {
-            font-size: 12px; color: var(--text-secondary);
-            margin-bottom: 8px;
-            display: flex; align-items: center; gap: 6px;
-        }
-
+        .kpi-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
         .kpi-label i { font-size: 14px; }
         .kpi-value { font-size: 26px; font-weight: 700; color: var(--text-primary); line-height: 1; }
         .kpi-meta { font-size: 11px; color: var(--text-tertiary); margin-top: 5px; }
 
-        /* ═══════════════════════════════════
-           FILTERS
-           ═══════════════════════════════════ */
+        /* ── FILTERS ── */
         .controls-panel {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px;
-            padding: 16px 18px;
-            margin-bottom: 20px;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 16px; padding: 16px 18px; margin-bottom: 20px;
             display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
         }
-
         .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 160px; }
-
-        .form-group label {
-            font-size: 12px; font-weight: 600; color: var(--text-secondary);
-            display: flex; align-items: center; gap: 5px;
-        }
-
+        .form-group label { font-size: 12px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 5px; }
         .form-select {
-            padding: 9px 14px;
-            border: 0.5px solid var(--border);
-            border-radius: 10px; font-size: 13px;
-            background: var(--bg); font-family: inherit;
-            color: var(--text-primary);
-            transition: border-color .15s; outline: none; width: 100%;
-            cursor: pointer;
+            padding: 9px 14px; border: 0.5px solid var(--border);
+            border-radius: 10px; font-size: 13px; background: var(--bg);
+            font-family: inherit; color: var(--text-primary);
+            transition: border-color .15s; outline: none; width: 100%; cursor: pointer;
         }
-
         .form-select:focus { border-color: var(--indigo); }
 
         .action-btn {
@@ -250,73 +162,40 @@
             transition: opacity .15s, transform .1s; white-space: nowrap;
             font-family: inherit;
         }
-
         .action-btn:hover { opacity: .88; }
         .action-btn:active { transform: scale(0.97); }
         .btn-primary { background: var(--indigo); color: #fff; }
 
-        /* ═══════════════════════════════════
-           TABLE (DESKTOP)
-           ═══════════════════════════════════ */
-        .table-panel {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px; overflow: hidden;
-        }
-
+        /* ── TABLE ── */
+        .table-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; overflow: hidden; }
         .table-panel-header {
-            padding: 14px 20px;
-            border-bottom: 0.5px solid var(--border);
+            padding: 14px 20px; border-bottom: 0.5px solid var(--border);
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 10px;
         }
-
-        .table-panel-title {
-            font-size: 14px; font-weight: 600; color: var(--text-primary);
-            display: flex; align-items: center; gap: 8px;
-        }
-
+        .table-panel-title { font-size: 14px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
         .table-panel-title i { font-size: 16px; color: var(--indigo); }
 
         .table-scroll {
-            overflow-x: auto; overflow-y: auto;
-            max-height: 60vh;
-            scrollbar-width: thin;
+            overflow-x: auto; overflow-y: auto; max-height: 60vh;
+            scrollbar-width: thin; -webkit-overflow-scrolling: touch;
         }
-
-        .pay-table {
-            min-width: 820px; width: 100%;
-            border-collapse: collapse;
-        }
-
+        .pay-table { min-width: 820px; width: 100%; border-collapse: collapse; }
         .pay-table th {
-            background: var(--bg);
-            padding: 11px 16px;
-            font-size: 11px; font-weight: 600;
-            color: var(--text-secondary);
-            text-align: left;
-            text-transform: uppercase; letter-spacing: .5px;
+            background: var(--bg); padding: 11px 16px;
+            font-size: 11px; font-weight: 600; color: var(--text-secondary);
+            text-align: left; text-transform: uppercase; letter-spacing: .5px;
             position: sticky; top: 0; z-index: 10;
-            border-bottom: 0.5px solid var(--border);
-            white-space: nowrap;
+            border-bottom: 0.5px solid var(--border); white-space: nowrap;
         }
-
         .pay-table td {
-            padding: 12px 16px;
-            border-bottom: 0.5px solid var(--border);
-            font-size: 13px; background: var(--surface);
-            vertical-align: middle;
+            padding: 12px 16px; border-bottom: 0.5px solid var(--border);
+            font-size: 13px; background: var(--surface); vertical-align: middle;
         }
-
         .pay-table tr:last-child td { border-bottom: none; }
         .pay-table tr:hover td { background: #fafbff; }
 
-        .pill {
-            display: inline-flex; align-items: center; gap: 4px;
-            padding: 3px 10px; border-radius: 40px;
-            font-size: 11px; font-weight: 600; white-space: nowrap;
-        }
-
+        .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 40px; font-size: 11px; font-weight: 600; white-space: nowrap; }
         .pill-green  { background: var(--green-light);  color: #065f46; }
         .pill-amber  { background: var(--amber-light);  color: #854d0e; }
         .pill-red    { background: var(--red-light);    color: #991b1b; }
@@ -328,10 +207,8 @@
             padding: 8px 14px; border: none; border-radius: 8px;
             font-size: 12px; font-weight: 600; cursor: pointer;
             display: inline-flex; align-items: center; gap: 5px;
-            transition: opacity .15s, transform .1s;
-            font-family: inherit;
+            transition: opacity .15s, transform .1s; font-family: inherit;
         }
-
         .row-btn:hover { opacity: .88; }
         .row-btn:active { transform: scale(0.96); }
         .row-btn.confirm { background: var(--green); color: #fff; }
@@ -341,385 +218,178 @@
             font-family: 'SF Mono', 'Fira Mono', monospace;
             font-size: 11px; color: var(--text-secondary);
             background: var(--bg); padding: 3px 8px; border-radius: 6px;
-            border: 0.5px solid var(--border);
+            border: 0.5px solid var(--border); word-break: break-all;
         }
 
-        .empty-state {
-            text-align: center; padding: 60px 20px;
-        }
-
-        .empty-state i {
-            font-size: 40px; color: var(--indigo-mid);
-            display: block; margin-bottom: 12px;
-        }
-
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state i { font-size: 40px; color: var(--indigo-mid); display: block; margin-bottom: 12px; }
         .empty-state p { font-size: 14px; color: var(--text-secondary); }
         .empty-state .hint { font-size: 12px; color: var(--text-tertiary); margin-top: 6px; }
 
-        /* ═══════════════════════════════════
-           MOBILE CARDS
-           ═══════════════════════════════════ */
+        /* ── MOBILE CARDS ── */
         .payments-cards { display: none; }
-
         .payment-card {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px;
-            padding: 16px;
-            margin-bottom: 12px;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 16px; padding: 16px; margin-bottom: 12px;
         }
-
         .payment-card-head {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 12px;
-            padding-bottom: 12px;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 12px; margin-bottom: 12px; padding-bottom: 12px;
             border-bottom: 0.5px dashed var(--border);
         }
-
-        .payment-card-member {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex: 1;
-            min-width: 0;
-        }
-
+        .payment-card-member { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
         .payment-card-avatar {
-            width: 44px; height: 44px;
-            border-radius: 50%;
-            background: var(--indigo);
-            color: #fff;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--indigo); color: #fff;
             display: flex; align-items: center; justify-content: center;
-            font-size: 15px; font-weight: 700;
-            flex-shrink: 0;
+            font-size: 15px; font-weight: 700; flex-shrink: 0;
         }
-
         .payment-card-info { flex: 1; min-width: 0; }
         .payment-card-name {
-            font-size: 14px; font-weight: 700;
-            color: var(--text-primary);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+            font-size: 14px; font-weight: 700; color: var(--text-primary);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
-        .payment-card-voice {
-            font-size: 11.5px;
-            color: var(--indigo);
-            font-weight: 600;
-            margin-top: 2px;
-        }
+        .payment-card-voice { font-size: 11.5px; color: var(--indigo); font-weight: 600; margin-top: 2px; }
+        .payment-card-amount { font-size: 18px; font-weight: 800; white-space: nowrap; }
 
-        .payment-card-amount {
-            font-size: 18px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .payment-card-details {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            margin-bottom: 12px;
-            font-size: 12.5px;
-        }
-
-        .payment-detail-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text-secondary);
-        }
-
-        .payment-detail-row i {
-            width: 16px;
-            text-align: center;
-            color: var(--text-tertiary);
-            flex-shrink: 0;
-            font-size: 14px;
-        }
-
-        .payment-detail-row strong {
-            color: var(--text-primary);
-            font-weight: 600;
-        }
+        .payment-card-details { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 12.5px; }
+        .payment-detail-row { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
+        .payment-detail-row i { width: 16px; text-align: center; color: var(--text-tertiary); flex-shrink: 0; font-size: 14px; }
+        .payment-detail-row strong { color: var(--text-primary); font-weight: 600; }
 
         .payment-card-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            padding-top: 12px;
-            border-top: 0.5px solid var(--border);
+            display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+            padding-top: 12px; border-top: 0.5px solid var(--border);
         }
-
         .payment-card-actions button {
-            padding: 11px;
-            border: none;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            font-family: inherit;
-            transition: opacity .15s, transform .1s;
-            color: #fff;
+            padding: 11px; border: none; border-radius: 10px;
+            font-size: 13px; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-family: inherit; transition: opacity .15s, transform .1s; color: #fff;
         }
-
         .payment-card-actions button:active { transform: scale(0.97); }
         .payment-card-actions button:hover { opacity: .9; }
         .payment-card-actions .act-confirm { background: var(--green); }
-        .payment-card-actions .act-reject { background: var(--red); }
+        .payment-card-actions .act-reject  { background: var(--red); }
 
         .payment-card-status {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 10px;
-            border-radius: 10px;
-            font-size: 12.5px;
-            font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            gap: 6px; padding: 10px; border-radius: 10px;
+            font-size: 12.5px; font-weight: 700;
         }
+        .payment-card-status.confirmed { background: var(--green-light); color: #065f46; }
+        .payment-card-status.rejected  { background: var(--red-light);   color: #991b1b; }
 
-        .payment-card-status.confirmed {
-            background: var(--green-light);
-            color: #065f46;
-        }
-
-        .payment-card-status.rejected {
-            background: var(--red-light);
-            color: #991b1b;
-        }
-
-        /* ═══════════════════════════════════
-           TOAST
-           ═══════════════════════════════════ */
+        /* ── TOAST ── */
         .toast {
-            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(10px);
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%) translateY(10px);
             background: var(--text-primary); color: #fff;
             padding: 12px 22px; border-radius: 40px;
-            font-size: 13px; font-weight: 500;
-            z-index: 300; opacity: 0;
-            transition: opacity .22s, transform .22s;
-            pointer-events: none;
-            display: flex; align-items: center; gap: 8px;
-            max-width: 90vw;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            font-size: 13px; font-weight: 500; z-index: 300;
+            opacity: 0; transition: opacity .22s, transform .22s;
+            pointer-events: none; display: flex; align-items: center; gap: 8px;
+            max-width: 90vw; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
         }
-
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         .toast.success { background: #065f46; }
         .toast.error   { background: #991b1b; }
         .toast.info    { background: var(--indigo); }
 
-        /* ═══════════════════════════════════
-           MODAL
-           ═══════════════════════════════════ */
+        /* ── MODAL ── */
         .modal-overlay {
             display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.5);
-            z-index: 200;
-            align-items: center; justify-content: center;
-            padding: 20px;
+            background: rgba(0,0,0,0.5); z-index: 200;
+            align-items: center; justify-content: center; padding: 20px;
             backdrop-filter: blur(4px);
         }
-
         .modal-overlay.open { display: flex; }
-
         .modal-box {
             background: var(--surface); border-radius: 20px;
             padding: 28px 24px; max-width: 380px; width: 100%;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
             animation: modalIn .25s ease;
         }
-
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
         .modal-box .modal-icon {
             width: 52px; height: 52px; border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
-            margin: 0 auto 14px;
-            font-size: 24px;
+            margin: 0 auto 14px; font-size: 24px;
         }
-
         .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; color: var(--text-primary); }
         .modal-box p  { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
-
         .modal-buttons { display: flex; gap: 12px; margin-top: 22px; }
-
         .modal-buttons button {
             flex: 1; padding: 12px; border: none; border-radius: 40px;
             font-size: 14px; font-weight: 600; cursor: pointer;
-            transition: opacity .15s;
-            font-family: inherit;
+            transition: opacity .15s; font-family: inherit;
         }
-
         .modal-buttons button:hover { opacity: .85; }
         .btn-confirm-modal { background: var(--green); color: #fff; }
         .btn-reject-modal  { background: var(--red);   color: #fff; }
         .btn-cancel-modal  { background: var(--bg); color: var(--text-secondary); }
 
-        /* ═══════════════════════════════════
-           FOOTER
-           ═══════════════════════════════════ */
+        /* ── FOOTER ── */
         .footer {
-            padding: 16px 28px;
-            border-top: 0.5px solid var(--border);
+            padding: 16px 28px; border-top: 0.5px solid var(--border);
             display: flex; align-items: center; justify-content: space-between;
             font-size: 12px; color: var(--text-tertiary);
         }
 
-        /* ═══════════════════════════════════
-           BOTTOM NAV
-           ═══════════════════════════════════ */
+        /* ── BOTTOM NAV ── */
         .bottom-nav {
             display: none; position: fixed; bottom: 0; left: 0; right: 0;
             background: rgba(255,255,255,0.96);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
             justify-content: space-around;
-            padding: 8px 16px env(safe-area-inset-bottom, 12px);
+            padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
             box-shadow: 0 -1px 0 var(--border); z-index: 50;
         }
-
         .bottom-nav-item {
             display: flex; flex-direction: column; align-items: center;
             text-decoration: none; color: var(--text-secondary);
             font-size: 10px; gap: 3px; padding: 6px 12px; border-radius: 40px;
         }
-
         .bottom-nav-item i { font-size: 22px; }
         .bottom-nav-item.active { color: var(--indigo); background: var(--indigo-light); }
 
-        /* ═══════════════════════════════════
-           RESPONSIVE - TABLET
-           ═══════════════════════════════════ */
+        button { cursor: pointer; touch-action: manipulation; }
+
+        /* ── RESPONSIVE ── */
         @media (max-width: 1024px) {
             .kpi-grid { grid-template-columns: repeat(2, 1fr); }
         }
-
-        /* ═══════════════════════════════════
-           RESPONSIVE - MOBILE
-           ═══════════════════════════════════ */
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.12); }
-            .sidebar-overlay.open { display: block; }
             .hamburger { display: block; }
             .main { margin-left: 0; }
-            .content { padding: 14px 12px 90px; }
+            .content { padding: 14px 12px 96px; }
             .footer { display: none; }
             .bottom-nav { display: flex; }
-
             .topbar { padding: 0 14px; height: 52px; }
             .topbar-left h2 { font-size: 15px; }
             .topbar-left p { font-size: 11px; }
             .topbar-chip { padding: 4px 10px; font-size: 11px; }
             .topbar-right .action-btn { padding: 6px 12px !important; font-size: 11px !important; }
-
             .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
             .kpi-card { padding: 12px 14px; }
             .kpi-value { font-size: 20px; }
             .kpi-label { font-size: 11px; }
-
             .controls-panel { flex-direction: column; align-items: stretch; padding: 14px; }
             .form-group { min-width: 100%; }
-
-            /* Hide desktop table */
             .table-panel { background: transparent; border: none; }
             .table-panel-header { padding: 0 0 12px; border: none; background: transparent; }
             .table-scroll { display: none; }
-
-            /* Show mobile cards */
             .payments-cards { display: block; }
         }
-
         @media (max-width: 400px) {
-            .kpi-grid { grid-template-columns: 1fr 1fr; }
             .kpi-value { font-size: 18px; }
             .payment-card-actions { grid-template-columns: 1fr; }
         }
-
-        /* Hide mobile cards on desktop */
         @media (min-width: 769px) {
             .payments-cards { display: none !important; }
         }
-
-        button { cursor: pointer; touch-action: manipulation; }
-        .sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;           /* prevents whole sidebar from scrolling */
-    padding: 20px 14px 0;       /* remove bottom padding so footer sits flush */
-    box-sizing: border-box;
-}
-
-/* The nav itself scrolls */
-.sidebar-nav {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-bottom: 12px;
-    min-height: 0;              /* CRITICAL — allows flex-child to shrink below content height */
-    -webkit-overflow-scrolling: touch;
-}
-
-/* Hide scrollbar for cleaner look (optional) */
-.sidebar-nav::-webkit-scrollbar { width: 4px; }
-.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-
-/* The footer stays pinned */
-.sidebar-bottom,
-.sidebar-foot {
-    flex: 0 0 auto;             /* do not grow, do not shrink */
-    padding: 14px 8px calc(14px + env(safe-area-inset-bottom, 12px));
-    border-top: 0.5px solid #1e293b;
-    background: #e9e9e9;        /* match sidebar so nav items don't show behind */
-    z-index: 2;
-    position: relative;
-}
-
-/* Also pin the brand/logo at the top */
-.sidebar-logo,
-.brand {
-    flex: 0 0 auto;
-}
-
-/* Ensure user card and logout link don't overflow */
-.sidebar-bottom .user-card,
-.sidebar-foot .user-card {
-    margin-bottom: 8px;
-}
-
-.sidebar-bottom .logout-link,
-.sidebar-foot .logout-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    color: #ef4444;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.sidebar-bottom .logout-link:hover,
-.sidebar-foot .logout-link:hover {
-    background: rgba(239, 68, 68, 0.15);
-}
     </style>
 </head>
 <body>
@@ -730,9 +400,9 @@
     <div class="sidebar-logo">
         <div class="logo-icon"><i class="ti ti-music"></i></div>
         <div class="logo-title">University of Embu Choir</div>
-        <div class="logo-sub">Attendance System ·</div>
+        <div class="logo-sub">Attendance System</div>
     </div>
-       
+
     <nav class="sidebar-nav">
         <div class="nav-section-label">Main</div>
         <a href="index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
@@ -741,20 +411,20 @@
         <a href="analytics.html" class="nav-item"><i class="ti ti-trending-up"></i> Analytics</a>
 
         <div class="nav-section-label">Management</div>
-        <a href="apologies.html" class="nav-item active"><i class="ti ti-file-text"></i> Apologies</a>
+        <a href="apologies.html" class="nav-item"><i class="ti ti-file-text"></i> Apologies</a>
         <a href="members.html" class="nav-item"><i class="ti ti-users"></i> Members view</a>
         <a href="edit-members.html" class="nav-item"><i class="ti ti-users"></i> Edit Members</a>
         <a href="manage-members.html" class="nav-item"><i class="ti ti-user-edit"></i> Manage members</a>
-        <a href="confirm-payments.html" class="nav-item"><i class="ti ti-cash"></i> Confirm penalties</a>
+        <a href="confirm-payments.html" class="nav-item active"><i class="ti ti-cash"></i> Confirm penalties</a>
         <a href="finance.html" class="nav-item"><i class="ti ti-currency-dollar"></i> Finance Management</a>
-            <a href="registration-fees.html" class="nav-item">
-    <i class="ti ti-id-badge"></i> Registration Fees
-</a>
-<a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
-<a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+        <a href="registration-fees.html" class="nav-item"><i class="ti ti-id-badge"></i> Registration Fees</a>
+        <a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
+        <a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+
         <div class="nav-section-label">Committee</div>
-        <a href="executive.html" class="nav-item"><i class="fas fa-users-cog"></i> Executive Committee</a>
-        <a href="voice_reps.html" class="nav-item"><i class="fas fa-microphone"></i> Voice Leaders</a>
+        <a href="executive.html" class="nav-item"><i class="ti ti-users-group"></i> Executive Committee</a>
+        <a href="voice_reps.html" class="nav-item"><i class="ti ti-microphone"></i> Voice Leaders</a>
+
         <div class="nav-section-label">Recognition</div>
         <a href="hall-of-fame.html" class="nav-item"><i class="ti ti-trophy"></i> Hall of Fame</a>
     </nav>
@@ -770,11 +440,11 @@
 
 <div class="main">
     <header class="topbar">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
             <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
                 <i class="ti ti-menu-2"></i>
             </button>
-            <div class="topbar-left">
+            <div class="topbar-left" style="min-width:0;">
                 <h2>Confirm Penalties</h2>
                 <p>Review payment submissions</p>
             </div>
@@ -808,106 +478,85 @@
             <div class="kpi-card red">
                 <div class="kpi-label"><i class="ti ti-circle-x" style="color:var(--red)"></i> Rejected</div>
                 <div class="kpi-value" id="kpiRejected">—</div>
-                <div class="kpi-meta">KSh rejected</div>
+                <div class="kpi-meta">Declined payments</div>
             </div>
         </div>
 
         <div class="controls-panel">
             <div class="form-group">
-                <label><i class="ti ti-filter"></i> Filter by status</label>
+                <label><i class="ti ti-filter"></i> Status</label>
                 <select id="statusFilter" class="form-select">
-                    <option value="pending" selected>Pending requests</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="all">All submissions</option>
+                    <option value="pending">⏳ Pending only</option>
+                    <option value="confirmed">✅ Confirmed</option>
+                    <option value="rejected">❌ Rejected</option>
+                    <option value="all">📋 All</option>
                 </select>
             </div>
+            <div class="form-group">
+                <label><i class="ti ti-calendar"></i> Period</label>
+                <select id="periodFilter" class="form-select">
+                    <option value="all">All time</option>
+                    <option value="7">Last 7 days</option>
+                    <option value="30">Last 30 days</option>
+                    <option value="90">Last 90 days</option>
+                </select>
+            </div>
+            <button class="action-btn btn-primary" onclick="loadPayments()">
+                <i class="ti ti-refresh"></i> Apply
+            </button>
         </div>
 
         <div class="table-panel">
             <div class="table-panel-header">
-                <div class="table-panel-title">
-                    <i class="ti ti-receipt"></i>
-                    Payment submissions
-                </div>
-                <span class="pill pill-gray" id="rowCount">— records</span>
+                <div class="table-panel-title"><i class="ti ti-receipt"></i> Payment Submissions</div>
+                <span style="font-size:12px;color:var(--text-tertiary);" id="resultCount">—</span>
             </div>
-
-            <!-- Desktop table -->
-            <div class="table-scroll" id="tableScroll">
-                <div class="empty-state" id="emptyState">
-                    <i class="ti ti-receipt"></i>
-                    <p>Loading payment requests…</p>
-                </div>
-                <table class="pay-table" id="payTable" style="display:none">
+            <div class="table-scroll">
+                <table class="pay-table">
                     <thead>
                         <tr>
                             <th>Member</th>
-                            <th>Voice</th>
-                            <th>Amount</th>
-                            <th>Method</th>
-                            <th>Date</th>
                             <th>Reference</th>
+                            <th>Amount</th>
+                            <th>Penalty date</th>
+                            <th>Submitted</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="paymentsList"></tbody>
+                    <tbody id="payTableBody">
+                        <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-tertiary);">Loading…</td></tr>
+                    </tbody>
                 </table>
-            </div>
-
-            <!-- Mobile cards -->
-            <div class="payments-cards" id="paymentsCards">
-                <div class="empty-state">
-                    <i class="ti ti-receipt"></i>
-                    <p>Loading payment requests…</p>
-                </div>
             </div>
         </div>
 
+        <div class="payments-cards" id="paymentsCards"></div>
     </main>
 
-    <footer class="footer">
-        <span>🎶 University of Embu Students' Choir</span>
-        <span id="lastRefreshed">—</span>
-    </footer>
+    <div class="footer">
+        <span>University of Embu Choir · Attendance System</span>
+        <span id="footerTime">—</span>
+    </div>
 </div>
 
 <nav class="bottom-nav">
     <a href="index.html" class="bottom-nav-item"><i class="ti ti-layout-dashboard"></i><span>Home</span></a>
     <a href="mark-attendance.html" class="bottom-nav-item"><i class="ti ti-circle-check"></i><span>Mark</span></a>
-    <a href="confirm-payments.html" class="bottom-nav-item active"><i class="ti ti-cash"></i><span>Penalties</span></a>
     <a href="reports.html" class="bottom-nav-item"><i class="ti ti-chart-bar"></i><span>Reports</span></a>
+    <a href="analytics.html" class="bottom-nav-item"><i class="ti ti-trending-up"></i><span>Analytics</span></a>
 </nav>
 
 <div class="toast" id="toast"></div>
 
-<!-- Confirm Modal -->
 <div class="modal-overlay" id="confirmModal">
     <div class="modal-box">
-        <div class="modal-icon" style="background:var(--green-light)">
-            <i class="ti ti-circle-check" style="color:var(--green)"></i>
-        </div>
-        <h3>Confirm payment?</h3>
-        <p>This will mark the fine as <strong>paid</strong>. The member will see it as resolved.</p>
+        <div class="modal-icon" id="modalIcon"></div>
+        <h3 id="modalTitle">Confirm action</h3>
+        <p id="modalBody">Are you sure you want to proceed?</p>
         <div class="modal-buttons">
-            <button class="btn-cancel-modal" onclick="closeModals()">Cancel</button>
-            <button class="btn-confirm-modal" id="confirmYesBtn">Yes, confirm</button>
-        </div>
-    </div>
-</div>
-
-<!-- Reject Modal -->
-<div class="modal-overlay" id="rejectModal">
-    <div class="modal-box">
-        <div class="modal-icon" style="background:var(--red-light)">
-            <i class="ti ti-circle-x" style="color:var(--red)"></i>
-        </div>
-        <h3>Reject payment?</h3>
-        <p>The member's fine will stay <strong>unpaid</strong>. They can resubmit.</p>
-        <div class="modal-buttons">
-            <button class="btn-cancel-modal" onclick="closeModals()">Cancel</button>
-            <button class="btn-reject-modal" id="rejectYesBtn">Yes, reject</button>
+            <button class="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+            <button id="modalConfirmBtn">Confirm</button>
         </div>
     </div>
 </div>
@@ -917,491 +566,36 @@
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNrcnZhc3NlaGV6cnludWRiYWhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MzUyMzAsImV4cCI6MjA5MjExMTIzMH0.iA93tmu9TCdmEhUxBLGRUE0fRdDha9-WPps8qNzd5a0';
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let pendingAction = null;
+    let allPayments = [];
 
     function esc(s) {
         if (!s) return '';
         return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    function fmt(n) {
-        return Number(n || 0).toLocaleString();
-    }
-
-    function initials(name) {
-        if (!name) return '?';
-        return name.split(' ').map(n => n.charAt(0).toUpperCase()).join('').substring(0, 2);
-    }
-
     function tick() {
-        document.getElementById('topTime').textContent = new Date().toLocaleTimeString('en-US', {
-            hour: '2-digit', minute: '2-digit'
-        });
+        const now = new Date();
+        document.getElementById('topTime').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('footerTime').textContent = now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+    tick(); setInterval(tick, 30000);
+
+    function toggleSidebar() {
+        const s = document.getElementById('sidebar');
+        const o = document.getElementById('sidebarOverlay');
+        const open = !s.classList.contains('open');
+        s.classList.toggle('open', open);
+        o.classList.toggle('open', open);
+        document.body.classList.toggle('sidebar-open', open);
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('sidebarOverlay').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
     }
 
-    let toastTimer;
-    function showToast(msg, type = 'info') {
-        const t = document.getElementById('toast');
-        clearTimeout(toastTimer);
-        const icons = { success: 'ti-circle-check', error: 'ti-circle-x', info: 'ti-info-circle' };
-        t.innerHTML = `<i class="ti ${icons[type] || icons.info}" style="font-size:16px"></i> ${msg}`;
-        t.className = `toast show ${type}`;
-        toastTimer = setTimeout(() => { t.className = 'toast'; }, 3500);
-    }
-
-    function closeModals() {
-        document.getElementById('confirmModal').classList.remove('open');
-        document.getElementById('rejectModal').classList.remove('open');
-        pendingAction = null;
-
-        const cb = document.getElementById('confirmYesBtn');
-        cb.disabled = false;
-        cb.textContent = 'Yes, confirm';
-        const rb = document.getElementById('rejectYesBtn');
-        rb.disabled = false;
-        rb.textContent = 'Yes, reject';
-    }
-
-    function openConfirmModal(paymentId, penaltyId) {
-        pendingAction = { type: 'confirm', paymentId, penaltyId };
-        document.getElementById('confirmModal').classList.add('open');
-        document.getElementById('confirmYesBtn').onclick = function() {
-            if (pendingAction) {
-                doConfirm(pendingAction.paymentId, pendingAction.penaltyId);
-            }
-        };
-    }
-
-    function openRejectModal(paymentId) {
-        pendingAction = { type: 'reject', paymentId };
-        document.getElementById('rejectModal').classList.add('open');
-        document.getElementById('rejectYesBtn').onclick = function() {
-            if (pendingAction) {
-                doReject(pendingAction.paymentId);
-            }
-        };
-    }
-
-    // ══════════════════════════════════════════════════════
-    // CONFIRM PAYMENT
-    // ══════════════════════════════════════════════════════
-    async function doConfirm(paymentId, penaltyId) {
-        showToast('Processing confirmation…', 'info');
-
-        const confirmBtn = document.getElementById('confirmYesBtn');
-        confirmBtn.disabled = true;
-        confirmBtn.textContent = 'Processing...';
-
-        const { data: { user } } = await sb.auth.getUser();
-        const now = new Date().toISOString();
-
-        try {
-            // 1. Fetch payment
-            const { data: payment, error: fetchError } = await sb
-                .from('payments')
-                .select('*')
-                .eq('id', paymentId)
-                .single();
-
-            if (fetchError) throw fetchError;
-
-            // 2. Update payment status
-            const { error: pErr } = await sb
-                .from('payments')
-                .update({
-                    status: 'confirmed',
-                    confirmed_at: now,
-                    confirmed_by: user?.email || 'admin'
-                })
-                .eq('id', paymentId);
-
-            if (pErr) throw pErr;
-
-            // 3. Identify penalty IDs
-            const memberId = payment.member_id;
-            let penaltyIds = [];
-
-            if (payment.notes && payment.notes.includes('Penalty IDs:')) {
-                const match = payment.notes.match(/Penalty IDs:\s*([\d,\s]+)/i);
-                if (match) {
-                    penaltyIds = match[1]
-                        .split(',')
-                        .map(id => Number(id.trim()))
-                        .filter(id => !isNaN(id) && id > 0);
-                }
-            }
-
-            if (payment.penalty_id && !isNaN(Number(payment.penalty_id))) {
-                const pid = Number(payment.penalty_id);
-                if (!penaltyIds.includes(pid)) penaltyIds.push(pid);
-            }
-
-            if (penaltyIds.length === 0 && penaltyId && !isNaN(Number(penaltyId))) {
-                penaltyIds.push(Number(penaltyId));
-            }
-
-            // 4. Mark penalties as paid
-            let updatedCount = 0;
-
-            if (penaltyIds.length > 0) {
-                for (const pid of penaltyIds) {
-                    const { error: ue } = await sb
-                        .from('penalties')
-                        .update({
-                            status: 'paid',
-                            payment_id: paymentId,
-                            paid_at: now,
-                            updated_at: now
-                        })
-                        .eq('id', pid);
-                    if (!ue) updatedCount++;
-                }
-            } else if (memberId) {
-                const { data: updated } = await sb
-                    .from('penalties')
-                    .update({
-                        status: 'paid',
-                        payment_id: paymentId,
-                        paid_at: now,
-                        updated_at: now
-                    })
-                    .eq('member_id', memberId)
-                    .eq('status', 'pending')
-                    .select('id');
-                updatedCount = updated?.length || 0;
-            }
-
-            closeModals();
-
-            if (updatedCount > 0) {
-                showToast(`✅ Confirmed! ${updatedCount} penalty(ies) marked paid.`, 'success');
-            } else {
-                showToast(`✅ Payment confirmed.`, 'success');
-            }
-
-            await loadPayments();
-
-        } catch (error) {
-            console.error('Confirm error:', error);
-            showToast('Error: ' + error.message, 'error');
-            confirmBtn.disabled = false;
-            confirmBtn.textContent = 'Yes, confirm';
-        }
-    }
-
-    // ══════════════════════════════════════════════════════
-    // REJECT PAYMENT
-    // ══════════════════════════════════════════════════════
-    async function doReject(paymentId) {
-        showToast('Processing rejection…', 'info');
-
-        const rejectBtn = document.getElementById('rejectYesBtn');
-        rejectBtn.disabled = true;
-        rejectBtn.textContent = 'Processing...';
-
-        try {
-            // Try to save rejected_at, but don't fail if column doesn't exist
-            const updateData = {
-                status: 'rejected',
-                notes: 'Payment rejected by admin'
-            };
-
-            // Attempt rejected_at — if it fails, retry without it
-            let { error } = await sb
-                .from('payments')
-                .update({
-                    ...updateData,
-                    rejected_at: new Date().toISOString()
-                })
-                .eq('id', paymentId);
-
-            if (error && error.message.includes('rejected_at')) {
-                // Column doesn't exist — retry without it
-                const retry = await sb
-                    .from('payments')
-                    .update(updateData)
-                    .eq('id', paymentId);
-                error = retry.error;
-            }
-
-            if (error) throw error;
-
-            closeModals();
-            showToast('❌ Payment rejected. Member can resubmit.', 'error');
-            await loadPayments();
-
-        } catch (error) {
-            console.error('Reject error:', error);
-            showToast('Error: ' + error.message, 'error');
-            rejectBtn.disabled = false;
-            rejectBtn.textContent = 'Yes, reject';
-        }
-    }
-
-    // ══════════════════════════════════════════════════════
-    // LOAD PAYMENTS (renders BOTH table + cards)
-    // ══════════════════════════════════════════════════════
-    async function loadPayments() {
-        const statusFilter = document.getElementById('statusFilter').value;
-
-        console.log('Loading payments with filter:', statusFilter);
-
-        const emptyEl = document.getElementById('emptyState');
-        const tableEl = document.getElementById('payTable');
-        const cardsEl = document.getElementById('paymentsCards');
-
-        emptyEl.innerHTML = `
-            <i class="ti ti-loader" style="font-size:32px;color:var(--indigo-mid);display:block;margin-bottom:12px;animation:spin 1s linear infinite"></i>
-            <p>Loading payments…</p>`;
-        emptyEl.style.display = 'block';
-        tableEl.style.display = 'none';
-        cardsEl.innerHTML = `<div class="empty-state"><i class="ti ti-loader" style="font-size:32px;color:var(--indigo-mid);display:block;margin-bottom:12px;animation:spin 1s linear infinite"></i><p>Loading…</p></div>`;
-
-        try {
-            let query = sb
-                .from('payments')
-                .select('*')
-                .order('created_at', { ascending: false });
-
-            if (statusFilter !== 'all') {
-                query = query.eq('status', statusFilter);
-            }
-
-            const { data: payments, error } = await query;
-
-            if (error) {
-                console.error('Error:', error);
-                emptyEl.innerHTML = `
-                    <i class="ti ti-alert-circle" style="font-size:32px;color:var(--red);display:block;margin-bottom:12px"></i>
-                    <p style="color:var(--red)">Error loading payments</p>
-                    <p class="hint">${esc(error.message)}</p>`;
-                cardsEl.innerHTML = `<div class="empty-state"><i class="ti ti-alert-circle" style="color:var(--red);font-size:32px;display:block;margin-bottom:12px"></i><p style="color:var(--red)">Error loading</p></div>`;
-                return;
-            }
-
-            console.log(`Loaded ${payments?.length || 0} payments`);
-
-            // Fetch member info
-            const memberIds = [...new Set(payments.map(p => p.member_id).filter(id => id))];
-            let memberMap = {};
-
-            if (memberIds.length > 0) {
-                const { data: members } = await sb
-                    .from('members')
-                    .select('member_id, name, voice_part')
-                    .in('member_id', memberIds);
-
-                if (members) {
-                    memberMap = members.reduce((acc, m) => {
-                        acc[m.member_id] = m;
-                        return acc;
-                    }, {});
-                }
-            }
-
-            const paymentsWithMembers = (payments || []).map(payment => {
-                const member = memberMap[payment.member_id];
-                return {
-                    ...payment,
-                    member_name: member ? member.name : `Member (${payment.member_id || 'Unknown'})`,
-                    voice_part: member ? member.voice_part : '—'
-                };
-            });
-
-            // KPIs
-            const { data: allPayments } = await sb.from('payments').select('status, amount');
-
-            if (allPayments) {
-                const pCount = allPayments.filter(p => p.status === 'pending').length;
-                const pAmt = allPayments.filter(p => p.status === 'pending').reduce((s, p) => s + Number(p.amount || 0), 0);
-                const cAmt = allPayments.filter(p => p.status === 'confirmed').reduce((s, p) => s + Number(p.amount || 0), 0);
-                const rAmt = allPayments.filter(p => p.status === 'rejected').reduce((s, p) => s + Number(p.amount || 0), 0);
-
-                document.getElementById('kpiPendingCount').textContent = pCount;
-                document.getElementById('kpiPendingAmt').textContent = `KSh ${fmt(pAmt)}`;
-                document.getElementById('kpiConfirmed').textContent = `KSh ${fmt(cAmt)}`;
-                document.getElementById('kpiRejected').textContent = `KSh ${fmt(rAmt)}`;
-            }
-
-            document.getElementById('lastRefreshed').textContent =
-                `Last refreshed: ${new Date().toLocaleTimeString()}`;
-
-            if (!paymentsWithMembers.length) {
-                const msgs = {
-                    pending: 'No pending payment requests',
-                    confirmed: 'No confirmed payments yet',
-                    rejected: 'No rejected payments',
-                    all: 'No payment submissions yet'
-                };
-                emptyEl.innerHTML = `
-                    <i class="ti ti-receipt" style="font-size:36px;color:var(--indigo-mid);display:block;margin-bottom:12px"></i>
-                    <p>${msgs[statusFilter] || 'No records'}</p>`;
-                cardsEl.innerHTML = `<div class="empty-state"><i class="ti ti-receipt" style="font-size:36px;color:var(--indigo-mid);display:block;margin-bottom:12px"></i><p>${msgs[statusFilter] || 'No records'}</p></div>`;
-                document.getElementById('rowCount').textContent = '0 records';
-                return;
-            }
-
-            emptyEl.style.display = 'none';
-            tableEl.style.display = 'table';
-            document.getElementById('rowCount').textContent = `${paymentsWithMembers.length} record${paymentsWithMembers.length !== 1 ? 's' : ''}`;
-
-            const methodIcon = m => {
-                if (!m || m === 'mpesa') return 'ti-device-mobile';
-                if (m === 'cash') return 'ti-cash';
-                return 'ti-credit-card';
-            };
-
-            // ═══ RENDER DESKTOP TABLE ═══
-            let tableHtml = '';
-            for (const p of paymentsWithMembers) {
-                const isBulk = p.notes && p.notes.includes('Bulk payment');
-                const penaltyCount = isBulk ? (p.notes.match(/clearing (\d+) penalties/)?.[1] || '?') : '1';
-
-                let statusPill = '';
-                let actions = '';
-
-                if (p.status === 'confirmed') {
-                    statusPill = `<span class="pill pill-green"><i class="ti ti-check"></i> Confirmed</span>`;
-                    const d = p.confirmed_at ? new Date(p.confirmed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-                    actions = `<span style="font-size:11px;color:var(--text-tertiary);">
-                        <i class="ti ti-circle-check" style="color:var(--green);"></i> ${d}
-                    </span>`;
-                } else if (p.status === 'rejected') {
-                    statusPill = `<span class="pill pill-red"><i class="ti ti-x"></i> Rejected</span>`;
-                    const d = p.rejected_at ? new Date(p.rejected_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-                    actions = `<span style="font-size:11px;color:var(--text-tertiary);">
-                        <i class="ti ti-circle-x" style="color:var(--red);"></i> ${d}
-                    </span>`;
-                } else {
-                    statusPill = `<span class="pill pill-amber"><i class="ti ti-clock"></i> Pending</span>`;
-                    actions = `<div style="display:flex;gap:6px;">
-                        <button class="row-btn confirm" onclick="openConfirmModal('${p.id}','${p.penalty_id || ''}')">
-                            <i class="ti ti-check"></i> Confirm
-                        </button>
-                        <button class="row-btn reject" onclick="openRejectModal('${p.id}')">
-                            <i class="ti ti-x"></i> Reject
-                        </button>
-                    </div>`;
-                }
-
-                const payDate = p.payment_date
-                    ? new Date(p.payment_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-                    : (p.created_at ? new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
-
-                tableHtml += `<tr>
-                    <td style="font-weight:600">${esc(p.member_name)}</td>
-                    <td>
-                        <span class="pill pill-indigo">${esc(p.voice_part)}</span>
-                        ${isBulk ? `<span class="pill pill-purple" style="margin-left:6px;"><i class="ti ti-package"></i> Bulk (${penaltyCount})</span>` : ''}
-                    </td>
-                    <td style="font-weight:700;color:${p.status === 'pending' ? 'var(--red)' : p.status === 'confirmed' ? 'var(--green)' : 'var(--text-tertiary)'}">
-                        KSh ${fmt(p.amount)}
-                    </td>
-                    <td>
-                        <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text-secondary);">
-                            <i class="ti ${methodIcon(p.payment_method)}" style="font-size:14px"></i>
-                            ${esc((p.payment_method || 'M-Pesa').toUpperCase())}
-                        </span>
-                    </td>
-                    <td style="font-size:12px;color:var(--text-secondary)">${payDate}</td>
-                    <td>${p.reference ? `<span class="ref-code">${esc(p.reference)}</span>` : '<span style="color:var(--text-tertiary);font-size:12px">—</span>'}</td>
-                    <td>${statusPill}</td>
-                    <td>${actions}</td>
-                </tr>`;
-            }
-            document.getElementById('paymentsList').innerHTML = tableHtml;
-
-            // ═══ RENDER MOBILE CARDS ═══
-            let cardsHtml = '';
-            for (const p of paymentsWithMembers) {
-                const isBulk = p.notes && p.notes.includes('Bulk payment');
-                const penaltyCount = isBulk ? (p.notes.match(/clearing (\d+) penalties/)?.[1] || '?') : '1';
-
-                const amountColor = p.status === 'pending' ? 'var(--red)' : p.status === 'confirmed' ? 'var(--green)' : 'var(--text-tertiary)';
-
-                const payDate = p.payment_date
-                    ? new Date(p.payment_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-                    : (p.created_at ? new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—');
-
-                let actionHtml = '';
-                if (p.status === 'confirmed') {
-                    const d = p.confirmed_at ? new Date(p.confirmed_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Confirmed';
-                    actionHtml = `<div class="payment-card-status confirmed"><i class="ti ti-circle-check"></i> Confirmed ${d}</div>`;
-                } else if (p.status === 'rejected') {
-                    const d = p.rejected_at ? new Date(p.rejected_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Rejected';
-                    actionHtml = `<div class="payment-card-status rejected"><i class="ti ti-circle-x"></i> Rejected ${d}</div>`;
-                } else {
-                    actionHtml = `
-                        <div class="payment-card-actions">
-                            <button class="act-confirm" onclick="openConfirmModal('${p.id}','${p.penalty_id || ''}')">
-                                <i class="ti ti-check"></i> Confirm
-                            </button>
-                            <button class="act-reject" onclick="openRejectModal('${p.id}')">
-                                <i class="ti ti-x"></i> Reject
-                            </button>
-                        </div>`;
-                }
-
-                cardsHtml += `
-                    <div class="payment-card">
-                        <div class="payment-card-head">
-                            <div class="payment-card-member">
-                                <div class="payment-card-avatar">${initials(p.member_name)}</div>
-                                <div class="payment-card-info">
-                                    <div class="payment-card-name">${esc(p.member_name)}</div>
-                                    <div class="payment-card-voice">${esc(p.voice_part)}</div>
-                                </div>
-                            </div>
-                            <div class="payment-card-amount" style="color:${amountColor};">
-                                KSh ${fmt(p.amount)}
-                            </div>
-                        </div>
-                        <div class="payment-card-details">
-                            <div class="payment-detail-row">
-                                <i class="ti ${methodIcon(p.payment_method)}"></i>
-                                <span>Method: <strong>${esc((p.payment_method || 'M-Pesa').toUpperCase())}</strong></span>
-                            </div>
-                            <div class="payment-detail-row">
-                                <i class="ti ti-calendar"></i>
-                                <span>Date: <strong>${payDate}</strong></span>
-                            </div>
-                            ${p.reference ? `
-                                <div class="payment-detail-row">
-                                    <i class="ti ti-hash"></i>
-                                    <span>Ref: <strong>${esc(p.reference)}</strong></span>
-                                </div>
-                            ` : ''}
-                            ${isBulk ? `
-                                <div class="payment-detail-row">
-                                    <i class="ti ti-package"></i>
-                                    <span>Bulk payment (${penaltyCount} penalties)</span>
-                                </div>
-                            ` : ''}
-                        </div>
-                        ${actionHtml}
-                    </div>
-                `;
-            }
-            cardsEl.innerHTML = cardsHtml;
-
-        } catch (error) {
-            console.error('Load payments error:', error);
-            emptyEl.innerHTML = `
-                <i class="ti ti-alert-circle" style="font-size:32px;color:var(--red);display:block;margin-bottom:12px"></i>
-                <p style="color:var(--red)">Error loading payments</p>
-                <p class="hint">${esc(error.message)}</p>`;
-            cardsEl.innerHTML = `<div class="empty-state"><i class="ti ti-alert-circle" style="color:var(--red);font-size:32px;display:block;margin-bottom:12px"></i><p style="color:var(--red)">Error</p><p class="hint">${esc(error.message)}</p></div>`;
-        }
-    }
-
-    async function checkAuth() {
-        const { data: { session } } = await sb.auth.getSession();
-        if (!session) { window.location.href = '../login.html'; return null; }
-        return session;
-    }
-
-    async function logout() {
-        try { await sb.auth.signOut(); } catch(e) { console.warn(e); }
+    async function doLogout() {
+        try { await sb.auth.signOut(); } catch {}
         window.location.href = '../login.html';
     }
 
@@ -1409,55 +603,240 @@
         try {
             const { data: { user } } = await sb.auth.getUser();
             if (!user) return;
-            const emailName = user.email?.split('@')[0] || 'Admin';
-            document.getElementById('userName').textContent = emailName;
-            document.getElementById('userAvatar').textContent = (emailName.charAt(0) || 'A').toUpperCase();
-            const { data: profile } = await sb.from('user_profiles').select('*').eq('user_id', user.id).single();
-            if (profile) {
-                if (profile.full_name) {
-                    const first = profile.full_name.split(' ')[0];
-                    document.getElementById('userName').textContent = first;
-                    document.getElementById('userAvatar').textContent = first.charAt(0).toUpperCase();
+            const name = user.email?.split('@')[0] || 'Admin';
+            document.getElementById('userName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+            const { data: p } = await sb.from('user_profiles').select('*').eq('user_id', user.id).single();
+            if (p) {
+                if (p.full_name) {
+                    const f = p.full_name.split(' ')[0];
+                    document.getElementById('userName').textContent = f;
+                    document.getElementById('userAvatar').textContent = f.charAt(0).toUpperCase();
                 }
-                if (profile.role) document.getElementById('userRole').textContent = profile.role;
+                if (p.role) document.getElementById('userRole').textContent = p.role;
             }
-        } catch (e) { console.warn(e); }
+        } catch(e) { console.warn(e); }
     }
 
-    function toggleSidebar() {
-        document.getElementById('sidebar').classList.toggle('open');
-        document.getElementById('sidebarOverlay').classList.toggle('open');
+    function showToast(msg, type = 'info') {
+        const t = document.getElementById('toast');
+        t.className = 'toast show ' + type;
+        t.innerHTML = `<i class="ti ti-${type === 'success' ? 'check' : type === 'error' ? 'alert-circle' : 'info-circle'}"></i> ${esc(msg)}`;
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => t.classList.remove('show'), 3200);
     }
 
-    function closeSidebar() {
-        document.getElementById('sidebar').classList.remove('open');
-        document.getElementById('sidebarOverlay').classList.remove('open');
+    function fmtKsh(n) { return 'KSh ' + Number(n || 0).toLocaleString('en-KE'); }
+
+    async function loadPayments() {
+        const status = document.getElementById('statusFilter').value;
+        const period = document.getElementById('periodFilter').value;
+
+        let query = sb.from('penalties')
+            .select('*, members(name, voice_part)')
+            .order('created_at', { ascending: false });
+
+        if (status !== 'all') query = query.eq('payment_status', status);
+        if (period !== 'all') {
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - parseInt(period));
+            query = query.gte('created_at', cutoff.toISOString());
+        }
+
+        const { data, error } = await query;
+
+        if (error) {
+            document.getElementById('payTableBody').innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--red);">Error: ${esc(error.message)}</td></tr>`;
+            document.getElementById('paymentsCards').innerHTML = `<div class="empty-state"><i class="ti ti-alert-circle"></i><p>Error loading payments</p></div>`;
+            return;
+        }
+
+        allPayments = data || [];
+
+        // KPIs
+        const pending = allPayments.filter(p => p.payment_status === 'pending');
+        const confirmed = allPayments.filter(p => p.payment_status === 'confirmed');
+        const rejected = allPayments.filter(p => p.payment_status === 'rejected');
+
+        document.getElementById('kpiPendingCount').textContent = pending.length;
+        document.getElementById('kpiPendingAmt').textContent = pending.reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-KE');
+        document.getElementById('kpiConfirmed').textContent = confirmed.reduce((s, p) => s + Number(p.amount || 0), 0).toLocaleString('en-KE');
+        document.getElementById('kpiRejected').textContent = rejected.length;
+        document.getElementById('resultCount').textContent = `${allPayments.length} record${allPayments.length === 1 ? '' : 's'}`;
+
+        renderTable(allPayments);
+        renderCards(allPayments);
     }
 
-    document.getElementById('statusFilter').addEventListener('change', () => loadPayments());
+    function statusPill(s) {
+        if (s === 'confirmed') return '<span class="pill pill-green"><i class="ti ti-check"></i> Confirmed</span>';
+        if (s === 'rejected')  return '<span class="pill pill-red"><i class="ti ti-x"></i> Rejected</span>';
+        return '<span class="pill pill-amber"><i class="ti ti-clock"></i> Pending</span>';
+    }
 
-    const styleSheet = document.createElement('style');
-    styleSheet.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
-    document.head.appendChild(styleSheet);
+    function renderTable(list) {
+        const tb = document.getElementById('payTableBody');
+        if (!list.length) {
+            tb.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-tertiary);">No payments found</td></tr>';
+            return;
+        }
+        tb.innerHTML = list.map(p => {
+            const name = p.members?.name || 'Unknown';
+            const voice = p.members?.voice_part || '—';
+            const initial = name.charAt(0).toUpperCase();
+            const amount = Number(p.amount || 0);
+            const submitted = p.created_at ? new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
+            return `
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <div class="payment-card-avatar" style="width:34px;height:34px;font-size:13px;">${initial}</div>
+                            <div>
+                                <div style="font-weight:600;">${esc(name)}</div>
+                                <div style="font-size:11px;color:var(--indigo);font-weight:600;">${esc(voice)}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="ref-code">${esc(p.payment_reference || p.id?.slice(0,8) || '—')}</span></td>
+                    <td><strong>${fmtKsh(amount)}</strong></td>
+                    <td>${esc(p.date || '—')}</td>
+                    <td>${submitted}</td>
+                    <td>${statusPill(p.payment_status)}</td>
+                    <td>
+                        ${p.payment_status === 'pending' ? `
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button class="row-btn confirm" onclick="confirmPayment('${p.id}')"><i class="ti ti-check"></i> Confirm</button>
+                                <button class="row-btn reject" onclick="rejectPayment('${p.id}')"><i class="ti ti-x"></i> Reject</button>
+                            </div>
+                        ` : `<span style="font-size:11px;color:var(--text-tertiary);">Resolved</span>`}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function renderCards(list) {
+        const container = document.getElementById('paymentsCards');
+        if (!list.length) {
+            container.innerHTML = '<div class="empty-state"><i class="ti ti-receipt-off"></i><p>No payments found</p><p class="hint">Try changing the filters above</p></div>';
+            return;
+        }
+        container.innerHTML = list.map(p => {
+            const name = p.members?.name || 'Unknown';
+            const voice = p.members?.voice_part || '—';
+            const initial = name.charAt(0).toUpperCase();
+            const amount = Number(p.amount || 0);
+            const submitted = p.created_at ? new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
+            const isPending = p.payment_status === 'pending';
+            return `
+                <div class="payment-card">
+                    <div class="payment-card-head">
+                        <div class="payment-card-member">
+                            <div class="payment-card-avatar">${initial}</div>
+                            <div class="payment-card-info">
+                                <div class="payment-card-name">${esc(name)}</div>
+                                <div class="payment-card-voice">${esc(voice)}</div>
+                            </div>
+                        </div>
+                        <div class="payment-card-amount" style="color:${isPending ? 'var(--amber)' : p.payment_status === 'confirmed' ? 'var(--green)' : 'var(--red)'};">${fmtKsh(amount)}</div>
+                    </div>
+                    <div class="payment-card-details">
+                        <div class="payment-detail-row"><i class="ti ti-hash"></i><span>Ref: <strong>${esc(p.payment_reference || p.id?.slice(0,8) || '—')}</strong></span></div>
+                        <div class="payment-detail-row"><i class="ti ti-calendar"></i><span>Penalty date: <strong>${esc(p.date || '—')}</strong></span></div>
+                        <div class="payment-detail-row"><i class="ti ti-clock"></i><span>Submitted: <strong>${submitted}</strong></span></div>
+                    </div>
+                    ${isPending ? `
+                        <div class="payment-card-actions">
+                            <button class="act-confirm" onclick="confirmPayment('${p.id}')"><i class="ti ti-check"></i> Confirm</button>
+                            <button class="act-reject"  onclick="rejectPayment('${p.id}')"><i class="ti ti-x"></i> Reject</button>
+                        </div>
+                    ` : `
+                        <div class="payment-card-status ${p.payment_status === 'confirmed' ? 'confirmed' : 'rejected'}">
+                            <i class="ti ti-${p.payment_status === 'confirmed' ? 'circle-check' : 'circle-x'}"></i>
+                            ${p.payment_status === 'confirmed' ? 'Payment confirmed' : 'Payment rejected'}
+                        </div>
+                    `}
+                </div>
+            `;
+        }).join('');
+    }
+
+    let pendingAction = null;
+
+    function confirmPayment(id) {
+        openModal('Confirm payment', 'Mark this payment as confirmed and record it in finance?', 'success', async () => {
+            await updatePaymentStatus(id, 'confirmed');
+        });
+    }
+    function rejectPayment(id) {
+        openModal('Reject payment', 'Mark this payment as rejected? The member will need to resubmit.', 'error', async () => {
+            await updatePaymentStatus(id, 'rejected');
+        });
+    }
+
+    function openModal(title, body, type, onConfirm) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').textContent = body;
+        const icon = document.getElementById('modalIcon');
+        icon.style.background = type === 'success' ? 'var(--green-light)' : 'var(--red-light)';
+        icon.style.color = type === 'success' ? 'var(--green)' : 'var(--red)';
+        icon.innerHTML = `<i class="ti ti-${type === 'success' ? 'check' : 'x'}"></i>`;
+        const btn = document.getElementById('modalConfirmBtn');
+        btn.className = type === 'success' ? 'btn-confirm-modal' : 'btn-reject-modal';
+        btn.textContent = type === 'success' ? 'Confirm' : 'Reject';
+        pendingAction = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingAction = null;
+    }
+
+    document.getElementById('modalConfirmBtn').addEventListener('click', async () => {
+        if (pendingAction) await pendingAction();
+        closeModal();
+    });
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeModal();
+    });
+
+    async function updatePaymentStatus(id, newStatus) {
+        try {
+            const { error } = await sb.from('penalties')
+                .update({
+                    payment_status: newStatus,
+                    confirmed_at: new Date().toISOString()
+                })
+                .eq('id', id);
+
+            if (error) {
+                showToast('Error: ' + error.message, 'error');
+                return;
+            }
+            showToast(`Payment ${newStatus}`, 'success');
+            await loadPayments();
+        } catch (e) {
+            showToast('Error: ' + e.message, 'error');
+        }
+    }
+
+    document.getElementById('statusFilter').addEventListener('change', loadPayments);
+    document.getElementById('periodFilter').addEventListener('change', loadPayments);
 
     async function init() {
-        await checkAuth();
-        tick();
-        setInterval(tick, 1000);
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) { window.location.href = '../login.html'; return; }
         await loadUserInfo();
         await loadPayments();
     }
 
     init();
-
+    window.doLogout = doLogout;
     window.loadPayments = loadPayments;
-    window.openConfirmModal = openConfirmModal;
-    window.openRejectModal = openRejectModal;
-    window.closeModals = closeModals;
-    window.logout = logout;
-        window.doLogout = logout;   // ← add this
-    window.toggleSidebar = toggleSidebar;
-    window.closeSidebar = closeSidebar;
+    window.confirmPayment = confirmPayment;
+    window.rejectPayment = rejectPayment;
+    window.closeModal = closeModal;
 </script>
 </body>
 </html>

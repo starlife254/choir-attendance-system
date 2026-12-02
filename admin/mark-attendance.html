@@ -1,13 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="google-site-verification" content="9B0aEWHLVVsKurOwYXzYI-2kswRtSRcJPDlWQ4sm6Cg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
     <title>Mark Attendance | University of Embu Choir</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="/cache-helper.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
     <style>
         *, *::before, *::after {
@@ -39,209 +41,172 @@
             --sidebar-w: 240px;
         }
 
+        html, body { height: 100%; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
             background: var(--bg);
-            min-height: 100vh;
-            display: flex;
-            color: var(--text-primary);
+            min-height: 100vh; min-height: 100dvh;
+            display: flex; color: var(--text-primary);
+            overflow-x: hidden;
         }
+        body.sidebar-open { overflow: hidden; }
 
+        /* ── SIDEBAR ── */
         .sidebar {
-            width: var(--sidebar-w);
-            min-height: 100vh;
-            background: var(--surface);
+            width: var(--sidebar-w); background: var(--surface);
             border-right: 0.5px solid var(--border);
             display: flex; flex-direction: column;
             position: fixed; left: 0; top: 0; bottom: 0;
-            z-index: 50;
-            transition: transform .25s ease;
+            height: 100vh; height: 100dvh;
+            z-index: 60; overflow: hidden;
+            transition: transform .28s cubic-bezier(.4,0,.2,1);
         }
-
-        .sidebar-logo {
-            padding: 20px 16px 16px;
-            border-bottom: 0.5px solid var(--border);
-        }
-
+        .sidebar-logo { flex: 0 0 auto; padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); }
         .logo-icon {
-            width: 38px; height: 38px;
-            background: var(--indigo); border-radius: 10px;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 10px;
+            width: 38px; height: 38px; background: var(--indigo);
+            border-radius: 10px; display: flex; align-items: center;
+            justify-content: center; margin-bottom: 10px;
         }
-
         .logo-icon i { color: #fff; font-size: 20px; }
         .logo-title { font-size: 13px; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
         .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
 
-        .sidebar-nav { padding: 12px 8px; flex: 1; overflow-y: auto; }
+        .sidebar-nav {
+            flex: 1 1 auto; min-height: 0;
+            padding: 12px 8px;
+            overflow-y: auto; overflow-x: hidden;
+            -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+        }
+        .sidebar-nav::-webkit-scrollbar { width: 4px; }
+        .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+        .sidebar-nav::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
         .nav-section-label {
-            font-size: 10px; font-weight: 600;
-            color: var(--text-tertiary);
+            font-size: 10px; font-weight: 600; color: var(--text-tertiary);
             text-transform: uppercase; letter-spacing: .8px;
             padding: 10px 10px 4px;
         }
-
         .nav-item {
             display: flex; align-items: center; gap: 10px;
             padding: 9px 12px; border-radius: 10px;
             text-decoration: none; color: var(--text-secondary);
             font-size: 13px; cursor: pointer;
-            transition: background .12s, color .12s;
-            margin-bottom: 2px;
+            transition: background .12s, color .12s; margin-bottom: 2px;
             position: relative;
         }
-
         .nav-item:hover { background: var(--bg); color: var(--text-primary); }
-
-        .nav-item.active {
-            background: var(--indigo-light);
-            color: var(--indigo); font-weight: 600;
-        }
-
+        .nav-item.active { background: var(--indigo-light); color: var(--indigo); font-weight: 600; }
         .nav-item.active i { color: var(--indigo); }
         .nav-item i { font-size: 17px; width: 20px; text-align: center; flex-shrink: 0; }
 
         .nav-badge {
-            margin-left: auto;
-            background: var(--indigo); color: #fff;
-            font-size: 10px; font-weight: 600;
-            padding: 2px 8px; border-radius: 40px;
+            margin-left: auto; background: var(--indigo); color: #fff;
+            font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 40px;
         }
-
         .nav-badge.amber { background: var(--amber); }
 
         .sidebar-bottom {
-            padding: 12px 8px;
+            flex: 0 0 auto;
+            padding: 12px 8px calc(12px + env(safe-area-inset-bottom, 0px));
             border-top: 0.5px solid var(--border);
+            background: var(--surface); z-index: 2;
         }
-
         .user-card {
             display: flex; align-items: center; gap: 10px;
-            padding: 10px 12px; border-radius: 10px;
-            background: var(--bg);
+            padding: 10px 12px; border-radius: 10px; background: var(--bg);
         }
-
         .user-avatar {
             width: 34px; height: 34px; border-radius: 50%;
-            background: var(--indigo);
-            display: flex; align-items: center; justify-content: center;
-            color: #fff; font-size: 14px; font-weight: 600; flex-shrink: 0;
+            background: var(--indigo); display: flex; align-items: center;
+            justify-content: center; color: #fff; font-size: 14px;
+            font-weight: 600; flex-shrink: 0;
         }
-
         .user-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
         .user-role { font-size: 11px; color: var(--text-secondary); margin-top: 2px; text-transform: capitalize; }
-
         .logout-link {
             display: flex; align-items: center; gap: 8px;
             padding: 9px 12px; border-radius: 10px;
-            color: var(--red);
-            font-size: 13px; cursor: pointer;
-            margin-top: 4px;
-            transition: background .12s;
+            color: var(--red); font-size: 13px; cursor: pointer;
+            margin-top: 4px; transition: background .12s;
         }
-
         .logout-link:hover { background: var(--red-light); }
         .logout-link i { font-size: 17px; }
 
         .sidebar-overlay {
             display: none; position: fixed; inset: 0;
-            background: rgba(0,0,0,0.35); z-index: 40;
+            background: rgba(0,0,0,0.4); z-index: 55;
+            opacity: 0; transition: opacity .25s ease;
+            backdrop-filter: blur(2px);
         }
+        .sidebar-overlay.open { display: block; opacity: 1; }
 
-        .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
-
+        /* ── MAIN ── */
+        .main {
+            margin-left: var(--sidebar-w); flex: 1;
+            min-height: 100vh; min-height: 100dvh;
+            display: flex; flex-direction: column; min-width: 0;
+        }
         .topbar {
-            background: var(--surface);
-            border-bottom: 0.5px solid var(--border);
+            background: var(--surface); border-bottom: 0.5px solid var(--border);
             padding: 0 28px; height: 56px;
             display: flex; align-items: center; justify-content: space-between;
-            position: sticky; top: 0; z-index: 10;
+            position: sticky; top: 0; z-index: 20;
         }
-
         .topbar-left h2 { font-size: 16px; font-weight: 600; color: var(--text-primary); }
         .topbar-left p { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
-
         .topbar-right { display: flex; align-items: center; gap: 10px; }
-
         .topbar-chip {
             background: var(--bg); border: 0.5px solid var(--border);
             border-radius: 40px; padding: 5px 12px;
             font-size: 12px; color: var(--text-secondary);
             display: flex; align-items: center; gap: 6px;
         }
-
         .topbar-chip i { font-size: 14px; }
-
         .hamburger {
             display: none; background: none; border: none;
             font-size: 22px; color: var(--text-primary);
             cursor: pointer; padding: 4px;
         }
 
-        .content { padding: 24px 28px 40px; flex: 1; }
+        .content { padding: 24px 28px 40px; flex: 1; min-width: 0; }
 
+        /* ── CONTROLS ── */
         .controls-panel {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px;
-            padding: 18px 20px;
-            margin-bottom: 20px;
-            display: flex;
-            align-items: flex-end;
-            gap: 12px;
-            flex-wrap: wrap;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 16px; padding: 18px 20px; margin-bottom: 20px;
+            display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;
         }
-
         .form-group { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 160px; }
-
         .form-group label {
-            font-size: 12px; font-weight: 600;
-            color: var(--text-secondary);
+            font-size: 12px; font-weight: 600; color: var(--text-secondary);
             display: flex; align-items: center; gap: 5px;
         }
-
         .form-group label i { font-size: 14px; }
-
         .form-input, .form-select {
-            padding: 9px 14px;
-            border: 0.5px solid var(--border);
-            border-radius: 10px; font-size: 13px;
-            background: var(--bg); font-family: inherit;
-            color: var(--text-primary);
-            transition: border-color .15s;
-            outline: none;
-            width: 100%;
+            padding: 9px 14px; border: 0.5px solid var(--border);
+            border-radius: 10px; font-size: 13px; background: var(--bg);
+            font-family: inherit; color: var(--text-primary);
+            transition: border-color .15s; outline: none; width: 100%;
         }
-
         .form-input:focus, .form-select:focus { border-color: var(--indigo); }
 
         .action-btn {
-            padding: 9px 18px;
-            border: none; border-radius: 10px;
-            font-size: 13px; font-weight: 600;
-            cursor: pointer;
+            padding: 9px 18px; border: none; border-radius: 10px;
+            font-size: 13px; font-weight: 600; cursor: pointer;
             display: inline-flex; align-items: center; gap: 7px;
             transition: opacity .15s, transform .1s;
-            white-space: nowrap;
+            white-space: nowrap; font-family: inherit;
         }
-
         .action-btn:hover { opacity: .88; }
         .action-btn:active { transform: scale(0.97); }
         .action-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
-
         .btn-primary { background: var(--indigo); color: #fff; }
         .btn-green   { background: var(--green);  color: #fff; }
         .btn-amber   { background: var(--amber);  color: #fff; }
         .btn-red     { background: var(--red);    color: #fff; }
-        .btn-outline {
-            background: transparent;
-            border: 0.5px solid var(--border);
-            color: var(--text-primary);
-        }
+        .btn-outline { background: transparent; border: 0.5px solid var(--border); color: var(--text-primary); }
 
-        /* Modal */
+        /* ── MODAL ── */
         .modal-overlay {
             display: none; position: fixed; inset: 0;
             background: rgba(0,0,0,0.45); backdrop-filter: blur(4px);
@@ -251,216 +216,166 @@
         .modal-box {
             background: var(--surface); border-radius: 20px;
             padding: 24px; max-width: 520px; width: 100%;
-            max-height: 90vh; overflow-y: auto;
+            max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
             box-shadow: 0 20px 60px rgba(0,0,0,0.2);
             animation: modalIn 0.25s ease;
         }
-        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .modal-header h3 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .modal-close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-tertiary); }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 16px; gap: 10px;
+        }
+        .modal-header h3 {
+            font-size: 17px; font-weight: 700;
+            display: flex; align-items: center; gap: 8px; min-width: 0;
+        }
+        .modal-close-btn {
+            background: none; border: none; font-size: 24px;
+            cursor: pointer; color: var(--text-tertiary);
+            line-height: 1; padding: 0 4px; flex-shrink: 0;
+        }
 
+        /* ── APOLOGY WARNING ── */
         .apology-warning {
             background: var(--amber-light);
             border: 1px solid var(--amber);
-            border-radius: 16px;
-            padding: 16px 20px;
-            margin-bottom: 20px;
-            display: none;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
+            border-radius: 16px; padding: 16px 20px; margin-bottom: 20px;
+            display: none; align-items: center; gap: 14px; flex-wrap: wrap;
         }
-
         .apology-warning.show { display: flex; }
         .apology-warning .icon { font-size: 32px; color: var(--amber); flex-shrink: 0; }
-        .apology-warning .text { flex: 1; }
+        .apology-warning .text { flex: 1; min-width: 200px; }
         .apology-warning .text h3 { font-size: 15px; font-weight: 700; color: #854d0e; margin-bottom: 4px; }
         .apology-warning .text p { font-size: 13px; color: #92400e; margin-bottom: 2px; }
         .apology-warning .text .count { font-weight: 700; color: var(--red); }
         .apology-warning .action-btn {
-            background: var(--indigo);
-            color: #fff;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 13px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            white-space: nowrap;
+            background: var(--indigo); color: #fff; border: none;
+            padding: 8px 16px; border-radius: 40px;
+            font-weight: 600; font-size: 13px; cursor: pointer;
+            text-decoration: none; display: inline-flex;
+            align-items: center; gap: 6px; white-space: nowrap;
         }
         .apology-warning .action-btn:hover { opacity: .88; }
 
+        /* ── STATS ── */
         .stats-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            margin-bottom: 20px;
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 12px; margin-bottom: 20px;
         }
-
         .stat-mini {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 12px;
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 12px; padding: 14px 16px;
+            display: flex; align-items: center; gap: 10px;
         }
-
         .stat-mini-icon {
-            width: 34px; height: 34px;
-            border-radius: 9px;
+            width: 34px; height: 34px; border-radius: 9px;
             display: flex; align-items: center; justify-content: center;
             flex-shrink: 0;
         }
-
         .stat-mini-icon i { font-size: 17px; }
         .stat-mini-val { font-size: 20px; font-weight: 700; color: var(--text-primary); line-height: 1; }
         .stat-mini-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
 
+        /* ── TABLE ── */
         .table-panel {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px;
-            overflow: hidden;
-            margin-bottom: 20px;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 16px; overflow: hidden; margin-bottom: 20px;
         }
-
         .table-panel-header {
-            padding: 14px 20px;
-            border-bottom: 0.5px solid var(--border);
+            padding: 14px 20px; border-bottom: 0.5px solid var(--border);
             display: flex; align-items: center; justify-content: space-between;
             flex-wrap: wrap; gap: 12px;
         }
-
         .table-panel-title {
             font-size: 14px; font-weight: 600; color: var(--text-primary);
             display: flex; align-items: center; gap: 8px;
         }
-
         .table-panel-title i { font-size: 16px; color: var(--indigo); }
 
         .table-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
         .table-action-btn {
-            padding: 7px 14px;
-            border: 0.5px solid var(--border);
-            border-radius: 8px;
-            background: var(--bg);
-            font-size: 12px; font-weight: 600;
-            color: var(--text-secondary);
-            cursor: pointer;
-            display: inline-flex; align-items: center; gap: 6px;
+            padding: 7px 14px; border: 0.5px solid var(--border);
+            border-radius: 8px; background: var(--bg);
+            font-size: 12px; font-weight: 600; color: var(--text-secondary);
+            cursor: pointer; display: inline-flex;
+            align-items: center; gap: 6px;
             transition: background .12s, color .12s;
+            font-family: inherit;
         }
-
         .table-action-btn:hover { background: var(--indigo-light); color: var(--indigo); border-color: transparent; }
         .table-action-btn:active { transform: scale(0.97); }
         .table-action-btn i { font-size: 14px; }
-
         .table-action-btn.green:hover { background: var(--green-light); color: #065f46; }
         .table-action-btn.amber:hover { background: var(--amber-light); color: #854d0e; }
         .table-action-btn.red:hover   { background: var(--red-light);   color: #991b1b; }
 
         .table-scroll {
-            overflow-x: auto;
-            overflow-y: auto;
+            overflow-x: auto; overflow-y: auto;
             max-height: 55vh;
             scrollbar-width: thin;
             -webkit-overflow-scrolling: touch;
         }
-
         .table-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
         .table-scroll::-webkit-scrollbar-track { background: var(--bg); }
         .table-scroll::-webkit-scrollbar-thumb { background: var(--text-tertiary); border-radius: 4px; }
 
-        .att-table {
-            min-width: 680px;
-            width: 100%;
-            border-collapse: collapse;
-        }
-
+        .att-table { min-width: 680px; width: 100%; border-collapse: collapse; }
         .att-table th {
-            background: var(--bg);
-            padding: 11px 16px;
+            background: var(--bg); padding: 11px 16px;
             font-size: 11px; font-weight: 600;
-            color: var(--text-secondary);
-            text-align: left;
+            color: var(--text-secondary); text-align: left;
             text-transform: uppercase; letter-spacing: .5px;
             position: sticky; top: 0; z-index: 10;
             border-bottom: 0.5px solid var(--border);
             white-space: nowrap;
         }
-
         .att-table th:first-child {
             position: sticky; left: 0;
             background: var(--bg); z-index: 15;
         }
-
         .att-table td {
-            padding: 11px 16px;
-            border-bottom: 0.5px solid var(--border);
-            font-size: 13px;
-            background: var(--surface);
-            vertical-align: middle;
+            padding: 11px 16px; border-bottom: 0.5px solid var(--border);
+            font-size: 13px; background: var(--surface); vertical-align: middle;
         }
-
         .att-table td:first-child {
             position: sticky; left: 0;
             background: var(--surface); z-index: 5;
             font-weight: 500;
             box-shadow: 1px 0 0 var(--border);
         }
-
         .att-table tr:last-child td { border-bottom: none; }
         .att-table tr:hover td { background: #fafbff; }
         .att-table tr:hover td:first-child { background: #fafbff; }
 
         .voice-group td {
             background: var(--bg) !important;
-            font-size: 11px; font-weight: 700;
-            color: var(--text-secondary);
+            font-size: 11px; font-weight: 700; color: var(--text-secondary);
             text-transform: uppercase; letter-spacing: .8px;
             padding: 8px 16px;
         }
-
-        .voice-group td:first-child {
-            background: var(--bg) !important;
-            z-index: 5;
-        }
+        .voice-group td:first-child { background: var(--bg) !important; z-index: 5; }
 
         .status-select {
-            padding: 7px 10px;
-            border: 0.5px solid var(--border);
-            border-radius: 8px;
-            font-size: 12px; font-weight: 600;
-            font-family: inherit;
-            background: var(--bg);
-            color: var(--text-primary);
-            cursor: pointer;
-            transition: border-color .15s;
-            outline: none;
-            min-width: 120px;
+            padding: 7px 10px; border: 0.5px solid var(--border);
+            border-radius: 8px; font-size: 12px; font-weight: 600;
+            font-family: inherit; background: var(--bg); color: var(--text-primary);
+            cursor: pointer; transition: border-color .15s;
+            outline: none; min-width: 120px;
         }
-
         .status-select:focus { border-color: var(--indigo); }
-
-        .status-select.is-present { background: var(--green-light);  color: #065f46; border-color: #6ee7b7; }
-        .status-select.is-late    { background: var(--amber-light);  color: #854d0e; border-color: #fcd34d; }
-        .status-select.is-absent  { background: var(--red-light);    color: #991b1b; border-color: #fca5a5; }
+        .status-select.is-present { background: var(--green-light); color: #065f46; border-color: #6ee7b7; }
+        .status-select.is-late    { background: var(--amber-light); color: #854d0e; border-color: #fcd34d; }
+        .status-select.is-absent  { background: var(--red-light);   color: #991b1b; border-color: #fca5a5; }
 
         .pill {
             display: inline-flex; align-items: center; gap: 4px;
             padding: 3px 10px; border-radius: 40px;
-            font-size: 11px; font-weight: 600;
-            white-space: nowrap;
+            font-size: 11px; font-weight: 600; white-space: nowrap;
         }
-
         .pill i { font-size: 12px; }
         .pill-green  { background: var(--green-light);  color: #065f46; }
         .pill-amber  { background: var(--amber-light);  color: #854d0e; }
@@ -469,206 +384,140 @@
         .pill-purple { background: var(--purple-light); color: #5b21b6; }
         .pill-gray   { background: var(--bg); color: var(--text-secondary); border: 0.5px solid var(--border); }
 
+        /* ── SAVE BAR ── */
         .save-bar {
-            background: var(--surface);
-            border: 0.5px solid var(--border);
-            border-radius: 16px;
-            padding: 16px 20px;
-            display: flex;
-            align-items: center; justify-content: space-between;
+            background: var(--surface); border: 0.5px solid var(--border);
+            border-radius: 16px; padding: 16px 20px;
+            display: flex; align-items: center; justify-content: space-between;
             gap: 14px; flex-wrap: wrap;
         }
-
-        .save-bar-info { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
-        .save-bar-info strong { color: var(--text-primary); }
-
-        .save-bar-btns { display: flex; gap: 10px; }
-
-        .toast {
-            position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(10px);
-            background: var(--text-primary);
-            color: #fff;
-            padding: 11px 20px;
-            border-radius: 40px;
-            font-size: 13px; font-weight: 500;
-            z-index: 300;
-            opacity: 0;
-            transition: opacity .22s, transform .22s;
-            pointer-events: none;
-            display: flex; align-items: center; gap: 8px;
-            max-width: 90vw;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        .save-bar-info {
+            font-size: 13px; color: var(--text-secondary);
+            display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
         }
+        .save-bar-info strong { color: var(--text-primary); }
+        .save-bar-btns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
+        /* ── TOAST ── */
+        .toast {
+            position: fixed; bottom: 80px; left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: var(--text-primary); color: #fff;
+            padding: 11px 20px; border-radius: 40px;
+            font-size: 13px; font-weight: 500; z-index: 300;
+            opacity: 0; transition: opacity .22s, transform .22s;
+            pointer-events: none; display: flex; align-items: center; gap: 8px;
+            max-width: 90vw; box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+        }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         .toast.success { background: #065f46; }
         .toast.error   { background: #991b1b; }
         .toast.info    { background: var(--indigo); }
 
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-        }
-
-        .empty-state i {
-            font-size: 40px;
-            color: var(--indigo-mid);
-            display: block; margin-bottom: 12px;
-        }
-
+        /* ── EMPTY STATE ── */
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state i { font-size: 40px; color: var(--indigo-mid); display: block; margin-bottom: 12px; }
         .empty-state p { font-size: 14px; color: var(--text-secondary); }
         .empty-state .hint { font-size: 12px; color: var(--text-tertiary); margin-top: 6px; }
 
+        /* ── FOOTER ── */
         .footer {
-            padding: 16px 28px;
-            border-top: 0.5px solid var(--border);
+            padding: 16px 28px; border-top: 0.5px solid var(--border);
             display: flex; align-items: center; justify-content: space-between;
-            font-size: 12px; color: var(--text-tertiary);
+            font-size: 12px; color: var(--text-tertiary); flex-wrap: wrap; gap: 6px;
         }
 
+        /* ── BOTTOM NAV ── */
         .bottom-nav {
             display: none; position: fixed; bottom: 0; left: 0; right: 0;
             background: rgba(255,255,255,0.96);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
             justify-content: space-around;
-            padding: 8px 16px env(safe-area-inset-bottom, 12px);
+            padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
             box-shadow: 0 -1px 0 var(--border); z-index: 50;
         }
-
         .bottom-nav-item {
             display: flex; flex-direction: column; align-items: center;
             text-decoration: none; color: var(--text-secondary);
             font-size: 10px; gap: 3px; padding: 6px 12px; border-radius: 40px;
         }
-
         .bottom-nav-item i { font-size: 22px; }
         .bottom-nav-item.active { color: var(--indigo); background: var(--indigo-light); }
 
+        button { cursor: pointer; touch-action: manipulation; }
+
+        /* ── RESPONSIVE ── */
         @media (max-width: 1024px) {
             .stats-bar { grid-template-columns: repeat(2, 1fr); }
         }
-
         @media (max-width: 768px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.12); }
-            .sidebar-overlay.open { display: block; }
             .hamburger { display: block; }
             .main { margin-left: 0; }
-            .content { padding: 16px 16px 90px; }
-            .topbar { padding: 0 16px; }
+            .content { padding: 16px 16px calc(90px + env(safe-area-inset-bottom, 0px)); }
+            .topbar { padding: 0 16px; height: 52px; }
+            .topbar-left h2 { font-size: 15px; }
+            .topbar-left p { font-size: 11px; }
+            .topbar-right .topbar-chip:first-child { display: none; }
             .footer { display: none; }
             .bottom-nav { display: flex; }
             .stats-bar { grid-template-columns: repeat(2, 1fr); gap: 10px; }
             .controls-panel { flex-direction: column; align-items: stretch; }
             .action-btn { width: 100%; justify-content: center; }
             .save-bar { flex-direction: column; align-items: stretch; }
-            .save-bar-btns { flex-direction: column; }
+            .save-bar-btns { flex-direction: column; align-items: stretch; }
+            .save-bar-btns .action-btn { width: 100%; }
             .table-actions { justify-content: flex-start; }
             .apology-warning { flex-direction: column; text-align: center; }
+            .apology-warning .action-btn { width: 100%; justify-content: center; }
+            .table-scroll { max-height: 50vh; }
+            .att-table th, .att-table td { padding: 9px 12px; }
+            .modal-box { padding: 20px 18px; border-radius: 16px; }
+            .stat-mini { padding: 10px 12px; gap: 8px; }
+            .stat-mini-val { font-size: 17px; }
+            .stat-mini-lbl { font-size: 10px; }
+            .stat-mini-icon { width: 30px; height: 30px; }
         }
-
         @media (max-width: 400px) {
             .stats-bar { grid-template-columns: 1fr 1fr; }
+            .stat-mini-val { font-size: 15px; }
         }
-        .sidebar {
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;           /* prevents whole sidebar from scrolling */
-    padding: 20px 14px 0;       /* remove bottom padding so footer sits flush */
-    box-sizing: border-box;
-}
-
-/* The nav itself scrolls */
-.sidebar-nav {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-bottom: 12px;
-    min-height: 0;              /* CRITICAL — allows flex-child to shrink below content height */
-    -webkit-overflow-scrolling: touch;
-}
-
-/* Hide scrollbar for cleaner look (optional) */
-.sidebar-nav::-webkit-scrollbar { width: 4px; }
-.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-
-/* The footer stays pinned */
-.sidebar-bottom,
-.sidebar-foot {
-    flex: 0 0 auto;             /* do not grow, do not shrink */
-    padding: 14px 8px calc(14px + env(safe-area-inset-bottom, 12px));
-    border-top: 0.5px solid #1e293b;
-    background: #e9e9e9;        /* match sidebar so nav items don't show behind */
-    z-index: 2;
-    position: relative;
-}
-
-/* Also pin the brand/logo at the top */
-.sidebar-logo,
-.brand {
-    flex: 0 0 auto;
-}
-
-/* Ensure user card and logout link don't overflow */
-.sidebar-bottom .user-card,
-.sidebar-foot .user-card {
-    margin-bottom: 8px;
-}
-
-.sidebar-bottom .logout-link,
-.sidebar-foot .logout-link {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    color: #ef4444;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.sidebar-bottom .logout-link:hover,
-.sidebar-foot .logout-link:hover {
-    background: rgba(239, 68, 68, 0.15);
-}
     </style>
 </head>
+<body>
+
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
 <aside class="sidebar" id="sidebar">
     <div class="sidebar-logo">
         <div class="logo-icon"><i class="ti ti-music"></i></div>
         <div class="logo-title">University of Embu Choir</div>
-        <div class="logo-sub">Attendance System ·</div>
+        <div class="logo-sub">Attendance System</div>
     </div>
-       
+
     <nav class="sidebar-nav">
         <div class="nav-section-label">Main</div>
         <a href="index.html" class="nav-item"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
-        <a href="mark-attendance.html" class="nav-item"><i class="ti ti-circle-check"></i> Mark attendance</a>
+        <a href="mark-attendance.html" class="nav-item active"><i class="ti ti-circle-check"></i> Mark attendance</a>
         <a href="reports.html" class="nav-item"><i class="ti ti-chart-bar"></i> Reports</a>
         <a href="analytics.html" class="nav-item"><i class="ti ti-trending-up"></i> Analytics</a>
 
         <div class="nav-section-label">Management</div>
-        <a href="apologies.html" class="nav-item active"><i class="ti ti-file-text"></i> Apologies</a>
+        <a href="apologies.html" class="nav-item"><i class="ti ti-file-text"></i> Apologies</a>
         <a href="members.html" class="nav-item"><i class="ti ti-users"></i> Members view</a>
         <a href="edit-members.html" class="nav-item"><i class="ti ti-users"></i> Edit Members</a>
         <a href="manage-members.html" class="nav-item"><i class="ti ti-user-edit"></i> Manage members</a>
         <a href="confirm-payments.html" class="nav-item"><i class="ti ti-cash"></i> Confirm penalties</a>
         <a href="finance.html" class="nav-item"><i class="ti ti-currency-dollar"></i> Finance Management</a>
-            <a href="registration-fees.html" class="nav-item">
-    <i class="ti ti-id-badge"></i> Registration Fees
-</a>
-<a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
-<a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+        <a href="registration-fees.html" class="nav-item"><i class="ti ti-id-badge"></i> Registration Fees</a>
+        <a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
+        <a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+
         <div class="nav-section-label">Committee</div>
-        <a href="executive.html" class="nav-item"><i class="fas fa-users-cog"></i> Executive Committee</a>
-        <a href="voice_reps.html" class="nav-item"><i class="fas fa-microphone"></i> Voice Leaders</a>
+        <a href="executive.html" class="nav-item"><i class="ti ti-users-group"></i> Executive Committee</a>
+        <a href="voice_reps.html" class="nav-item"><i class="ti ti-microphone"></i> Voice Leaders</a>
+
         <div class="nav-section-label">Recognition</div>
         <a href="hall-of-fame.html" class="nav-item"><i class="ti ti-trophy"></i> Hall of Fame</a>
     </nav>
@@ -684,11 +533,11 @@
 
 <div class="main">
     <header class="topbar">
-        <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;min-width:0;">
             <button class="hamburger" id="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
                 <i class="ti ti-menu-2"></i>
             </button>
-            <div class="topbar-left">
+            <div class="topbar-left" style="min-width:0;">
                 <h2>Mark Attendance</h2>
                 <p id="topDateLabel">Record today's session</p>
             </div>
@@ -710,11 +559,11 @@
             </div>
             <div class="form-group">
                 <label><i class="ti ti-clock"></i> Session</label>
-               <div style="padding:9px 14px; background:var(--bg); border-radius:10px; border:0.5px solid var(--border); font-size:13px; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
-    <i class="ti ti-sunset" style="color:var(--amber);"></i>
-    Evening  ·  5:00 PM – 7:30 PM
-    <input type="hidden" id="sessionSelect" value="Evening">
-</div>
+                <div style="padding:9px 14px; background:var(--bg); border-radius:10px; border:0.5px solid var(--border); font-size:13px; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
+                    <i class="ti ti-sunset" style="color:var(--amber);"></i>
+                    Evening · 5:00 PM – 7:30 PM
+                    <input type="hidden" id="sessionSelect" value="Evening">
+                </div>
             </div>
             <button id="loadMembersBtn" class="action-btn btn-primary">
                 <i class="ti ti-refresh"></i> Load members
@@ -729,8 +578,8 @@
             <div class="text">
                 <h3>Pending Apologies Detected!</h3>
                 <p>
-                    There <span id="apologyCountText">are</span> 
-                    <span class="count" id="apologyCount">0</span> 
+                    There <span id="apologyCountText">are</span>
+                    <span class="count" id="apologyCount">0</span>
                     pending apology request(s) for this session.
                 </p>
                 <p style="font-size:12px; opacity:0.8;">
@@ -827,14 +676,14 @@
     </main>
 
     <footer class="footer">
-        <span>🎶 University of Embu Students' Choir ·</span>
+        <span>🎶 University of Embu Students' Choir</span>
         <span id="footerStatus">Ready</span>
     </footer>
 </div>
 
 <nav class="bottom-nav">
     <a href="index.html" class="bottom-nav-item"><i class="ti ti-layout-dashboard"></i><span>Home</span></a>
-    <a href="mark-attendance.html" class="bottom-nav-item"><i class="ti ti-circle-check"></i><span>Mark</span></a>
+    <a href="mark-attendance.html" class="bottom-nav-item active"><i class="ti ti-circle-check"></i><span>Mark</span></a>
     <a href="reports.html" class="bottom-nav-item"><i class="ti ti-chart-bar"></i><span>Reports</span></a>
     <a href="analytics.html" class="bottom-nav-item"><i class="ti ti-trending-up"></i><span>Analytics</span></a>
 </nav>
@@ -844,7 +693,7 @@
     <div class="modal-box">
         <div class="modal-header">
             <h3><i class="ti ti-calendar-plus" style="color:var(--indigo);"></i> Special Meetings</h3>
-            <button class="modal-close-btn" onclick="closeSpecialMeetingsModal()">&times;</button>
+            <button class="modal-close-btn" onclick="closeSpecialMeetingsModal()" aria-label="Close">&times;</button>
         </div>
 
         <p style="font-size:13px; color:var(--text-secondary); margin-bottom:16px;">
@@ -872,7 +721,7 @@
         <h4 style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:10px;">
             Upcoming Special Meetings
         </h4>
-        <div id="specialMeetingsList" style="max-height:200px; overflow-y:auto;">
+        <div id="specialMeetingsList" style="max-height:40vh; overflow-y:auto;">
             <div class="empty-state" style="padding:20px; font-size:12px;">
                 <i class="ti ti-loader"></i> Loading...
             </div>
@@ -894,36 +743,18 @@
     let savedScrollTop = 0;
 
     const REGULAR_DAYS = ['Tuesday', 'Wednesday', 'Friday'];
-const SESSION = 'Evening';
-const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
+    const SESSION = 'Evening';
+    const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
 
-    // Cache for special meeting dates
     let specialMeetingsCache = new Set();
 
-    async function loadSpecialMeetings() {
-        try {
-            const { data } = await sb
-                .from('special_meetings')
-                .select('meeting_date')
-                .gte('meeting_date', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
-            
-            specialMeetingsCache = new Set((data || []).map(s => s.meeting_date));
-            console.log('📅 Special meetings loaded:', [...specialMeetingsCache]);
-        } catch (e) {
-            console.warn('Failed to load special meetings:', e);
-        }
+    function esc(s) {
+        if (!s) return '';
+        return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
-    function isValidAttendanceDay(date) {
-        if (!date) return false;
-        if (specialMeetingsCache.has(date)) return true;
-        const d = new Date(date);
-        const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
-        return REGULAR_DAYS.includes(dayName);
-    }
-
-    function isSpecialMeeting(date) {
-        return specialMeetingsCache.has(date);
+    function todayStr() {
+        return new Date().toISOString().split('T')[0];
     }
 
     function getDayName(date) {
@@ -931,10 +762,32 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
         return new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
     }
 
-    // ── SPECIAL MEETINGS MANAGEMENT ──
+    async function loadSpecialMeetings() {
+        try {
+            const { data } = await sb
+                .from('special_meetings')
+                .select('meeting_date')
+                .gte('meeting_date', new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]);
+            specialMeetingsCache = new Set((data || []).map(s => s.meeting_date));
+        } catch (e) {
+            console.warn('Failed to load special meetings:', e);
+        }
+    }
+
+    function isSpecialMeeting(date) {
+        return specialMeetingsCache.has(date);
+    }
+
+    function isValidAttendanceDay(date) {
+        if (!date) return false;
+        if (specialMeetingsCache.has(date)) return true;
+        const dayName = getDayName(date);
+        return REGULAR_DAYS.includes(dayName);
+    }
+
     function openSpecialMeetingsModal() {
         document.getElementById('specialMeetingsModal').classList.add('open');
-        document.getElementById('specialMeetingDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('specialMeetingDate').value = todayStr();
         document.getElementById('specialMeetingReason').value = '';
         loadSpecialMeetingsList();
     }
@@ -946,13 +799,12 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
     async function loadSpecialMeetingsList() {
         const container = document.getElementById('specialMeetingsList');
         try {
-            const today = new Date().toISOString().split('T')[0];
+            const today = todayStr();
             const { data, error } = await sb
                 .from('special_meetings')
                 .select('*')
                 .gte('meeting_date', today)
                 .order('meeting_date', { ascending: true });
-
             if (error) throw error;
 
             if (!data || data.length === 0) {
@@ -966,14 +818,14 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
                 const dayName = getDayName(m.meeting_date);
                 return `
                     <div style="display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--indigo-light); border-radius:10px; margin-bottom:6px;">
-                        <div style="flex:1;">
+                        <div style="flex:1; min-width:0;">
                             <div style="font-size:13px; font-weight:600; color:var(--indigo);">
-                                ⭐ ${m.meeting_date} (${dayName})
+                                ⭐ ${esc(m.meeting_date)} (${esc(dayName)})
                             </div>
                             ${m.reason ? `<div style="font-size:11px; color:var(--text-secondary); margin-top:2px;">${esc(m.reason)}</div>` : ''}
                         </div>
-                        <button onclick="removeSpecialMeeting('${m.id}', '${m.meeting_date}')" 
-                                style="background:var(--red-light); color:var(--red); border:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer;">
+                        <button onclick="removeSpecialMeeting('${m.id}', '${m.meeting_date}')"
+                                style="background:var(--red-light); color:var(--red); border:none; padding:5px 10px; border-radius:8px; font-size:11px; font-weight:600; cursor:pointer;" aria-label="Remove">
                             <i class="ti ti-trash"></i>
                         </button>
                     </div>
@@ -995,11 +847,7 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
         try {
             const { data: { user } } = await sb.auth.getUser();
             const { data: existing } = await sb.from('special_meetings').select('id').eq('meeting_date', date).maybeSingle();
-
-            if (existing) {
-                showToast('⚠️ This date is already a special meeting', 'error');
-                return;
-            }
+            if (existing) { showToast('⚠️ This date is already a special meeting', 'error'); return; }
 
             const { error } = await sb.from('special_meetings').insert({
                 meeting_date: date,
@@ -1007,7 +855,6 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
                 reason: reason || null,
                 created_by: user?.email || 'admin'
             });
-
             if (error) throw error;
 
             showToast(`✅ Special meeting added: ${date}`, 'success');
@@ -1037,16 +884,6 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
         } catch (err) {
             showToast(`Error: ${err.message}`, 'error');
         }
-    }
-
-    function esc(s) {
-        if (!s) return '';
-        return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    function todayStr() {
-        const d = new Date();
-        return d.toISOString().split('T')[0];
     }
 
     function tick() {
@@ -1090,8 +927,8 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
         return session;
     }
 
-    async function logout() {
-        try { await sb.auth.signOut(); } catch { }
+    async function doLogout() {
+        try { await sb.auth.signOut(); } catch {}
         window.location.href = '../login.html';
     }
 
@@ -1117,17 +954,20 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
     async function checkPendingApologies(date) {
         if (!date) return;
 
+        const warningEl = document.getElementById('apologyWarning');
+        const saveBtn = document.getElementById('saveAttendanceBtn');
+        const disabledReason = document.getElementById('saveDisabledReason');
+
         if (!isValidAttendanceDay(date)) {
             const dayName = getDayName(date);
-            const warningEl = document.getElementById('apologyWarning');
             warningEl.classList.add('show');
             document.getElementById('apologyCount').textContent = '0';
             document.getElementById('apologyCountText').textContent = 'are';
             document.querySelector('#apologyWarning .text h3').textContent = '⚠️ Not a Rehearsal Day';
-            document.querySelector('#apologyWarning .text p').innerHTML = 
-                `Attendance can only be marked on <strong>Tuesdays, Wednesdays, and Fridays</strong> (or special meetings). ${dayName} is not a rehearsal day.`;
-            document.getElementById('saveAttendanceBtn').disabled = true;
-            document.getElementById('saveDisabledReason').style.display = 'inline';
+            document.querySelector('#apologyWarning .text p').innerHTML =
+                `Attendance can only be marked on <strong>Tuesdays, Wednesdays, and Fridays</strong> (or special meetings). ${esc(dayName)} is not a rehearsal day.`;
+            saveBtn.disabled = true;
+            disabledReason.style.display = 'inline';
             return;
         }
 
@@ -1144,23 +984,18 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
         }
 
         pendingApologiesCount = pending?.length || 0;
-        const warningEl = document.getElementById('apologyWarning');
-        const countEl = document.getElementById('apologyCount');
-        const countTextEl = document.getElementById('apologyCountText');
-        const saveBtn = document.getElementById('saveAttendanceBtn');
-        const disabledReason = document.getElementById('saveDisabledReason');
 
         document.querySelector('#apologyWarning .text h3').textContent = 'Pending Apologies Detected!';
 
         if (pendingApologiesCount > 0) {
             warningEl.classList.add('show');
-            countEl.textContent = pendingApologiesCount;
-            countTextEl.textContent = pendingApologiesCount === 1 ? 'is' : 'are';
+            document.getElementById('apologyCount').textContent = pendingApologiesCount;
+            document.getElementById('apologyCountText').textContent = pendingApologiesCount === 1 ? 'is' : 'are';
+            document.querySelector('#apologyWarning .text p').innerHTML =
+                `There ${pendingApologiesCount === 1 ? 'is' : 'are'} <span class="count">${pendingApologiesCount}</span> pending apology request(s) for this session.<br>
+                <span style="font-size:12px; opacity:0.8;">You must review and approve/reject all pending apologies before marking attendance.</span>`;
             saveBtn.disabled = true;
             disabledReason.style.display = 'inline';
-            document.querySelector('#apologyWarning .text p').innerHTML = 
-                `There <span id="apologyCountText">are</span> <span class="count" id="apologyCount">${pendingApologiesCount}</span> pending apology request(s) for this session.<br>
-                <span style="font-size:12px; opacity:0.8;">You must review and approve/reject all pending apologies before marking attendance.</span>`;
             showToast(`⚠️ ${pendingApologiesCount} pending apology(s) - review them first!`, 'error');
         } else {
             warningEl.classList.remove('show');
@@ -1291,7 +1126,7 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
                         ${hasPending ? `<span class="pill pill-amber" style="font-size:9px;padding:1px 8px;margin-left:4px;">⏳ Pending</span>` : ''}
                     </td>
                     <td>
-                        <select class="status-select ${selClass.replace('status-select', '').trim()}" data-member-id="${mid}">
+                        <select class="${selClass}" data-member-id="${mid}">
                             <option value="" ${!status ? 'selected' : ''}>Select status</option>
                             <option value="Present" ${status === 'Present' ? 'selected' : ''}>Present</option>
                             <option value="Late"    ${status === 'Late'    ? 'selected' : ''}>Late</option>
@@ -1437,21 +1272,21 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
             const hasApproved = approvedApologies[mid] || false;
             const penaltyAmt = getPenaltyAmount(status, hasApproved);
             const memberId = String(mid);
-            
-            records.push({ 
-                member_id: memberId, 
-                date: date, 
-                session: SESSION, 
+
+            records.push({
+                member_id: memberId,
+                date: date,
+                session: SESSION,
                 status: status,
                 has_apology: hasApproved,
                 apology_approved: hasApproved,
                 marked_at: new Date().toISOString()
             });
-            
+
             if (penaltyAmt > 0) {
                 penaltyRecords.push({
-                    member_id: memberId, 
-                    date: date, 
+                    member_id: memberId,
+                    date: date,
                     session: SESSION,
                     penalty_type: status === 'Late' ? 'late' : 'absent',
                     amount: penaltyAmt,
@@ -1473,13 +1308,11 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
                 .delete()
                 .eq('date', date)
                 .eq('session', SESSION);
-            
             if (delErr) throw delErr;
 
             const { error: insErr } = await sb
                 .from('attendance')
                 .insert(records);
-            
             if (insErr) throw insErr;
 
             await sb.from('penalties').delete().eq('date', date).eq('session', SESSION);
@@ -1516,13 +1349,17 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
     }
 
     function toggleSidebar() {
-        document.getElementById('sidebar').classList.toggle('open');
-        document.getElementById('sidebarOverlay').classList.toggle('open');
+        const s = document.getElementById('sidebar');
+        const o = document.getElementById('sidebarOverlay');
+        const open = !s.classList.contains('open');
+        s.classList.toggle('open', open);
+        o.classList.toggle('open', open);
+        document.body.classList.toggle('sidebar-open', open);
     }
-
     function closeSidebar() {
         document.getElementById('sidebar').classList.remove('open');
         document.getElementById('sidebarOverlay').classList.remove('open');
+        document.body.classList.remove('sidebar-open');
     }
 
     document.getElementById('attendanceDate').value = todayStr();
@@ -1536,8 +1373,8 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
                 const warningEl = document.getElementById('apologyWarning');
                 warningEl.classList.add('show');
                 document.querySelector('#apologyWarning .text h3').textContent = '⚠️ Not a Rehearsal Day';
-                document.querySelector('#apologyWarning .text p').innerHTML = 
-                    `Attendance can only be marked on <strong>Tuesdays, Wednesdays, and Fridays</strong> (or special meetings). ${dayName} is not a rehearsal day.`;
+                document.querySelector('#apologyWarning .text p').innerHTML =
+                    `Attendance can only be marked on <strong>Tuesdays, Wednesdays, and Fridays</strong> (or special meetings). ${esc(dayName)} is not a rehearsal day.`;
                 document.getElementById('saveAttendanceBtn').disabled = true;
                 document.getElementById('saveDisabledReason').style.display = 'inline';
             } else {
@@ -1552,7 +1389,7 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
         setInterval(tick, 1000);
         await loadUserInfo();
         await loadSpecialMeetings();
-        
+
         const date = document.getElementById('attendanceDate').value;
         if (date) {
             if (!isValidAttendanceDay(date)) {
@@ -1560,8 +1397,8 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
                 const warningEl = document.getElementById('apologyWarning');
                 warningEl.classList.add('show');
                 document.querySelector('#apologyWarning .text h3').textContent = '⚠️ Not a Rehearsal Day';
-                document.querySelector('#apologyWarning .text p').innerHTML = 
-                    `Attendance can only be marked on <strong>Tuesdays, Wednesdays, and Fridays</strong> (or special meetings). ${dayName} is not a rehearsal day.`;
+                document.querySelector('#apologyWarning .text p').innerHTML =
+                    `Attendance can only be marked on <strong>Tuesdays, Wednesdays, and Fridays</strong> (or special meetings). ${esc(dayName)} is not a rehearsal day.`;
                 document.getElementById('saveAttendanceBtn').disabled = true;
                 document.getElementById('saveDisabledReason').style.display = 'inline';
             } else {
@@ -1575,10 +1412,11 @@ const SESSION_LABEL = 'Evening (5:00 PM – 7:30 PM)';
 
     init();
 
+    window.doLogout = doLogout;
+    window.toggleSidebar = toggleSidebar;
+    window.closeSidebar = closeSidebar;
     window.markAll = markAll;
     window.clearAllSelections = clearAllSelections;
-    window.logout = logout;
-        window.doLogout = logout;   // ← add this
     window.openSpecialMeetingsModal = openSpecialMeetingsModal;
     window.closeSpecialMeetingsModal = closeSpecialMeetingsModal;
     window.addSpecialMeeting = addSpecialMeeting;

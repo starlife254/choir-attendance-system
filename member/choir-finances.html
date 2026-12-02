@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choir Finances | University of Embu</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script src="/cache-helper.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --green: #10b981;
+            --red: #ef4444;
+        }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+        .header h1 { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 10px; color: var(--text); }
+        .btn-back { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: var(--primary); background: var(--primary-light); padding: 10px 18px; border-radius: 40px; font-weight: 600; font-size: 14px; transition: 0.2s; }
+        .btn-back:hover { background: #dbeafe; }
+
+        /* Summary Cards */
+        .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+        .summary-card { background: var(--bg); border-radius: 16px; padding: 20px; text-align: center; border: 1px solid var(--border); }
+        .summary-card.income { border-bottom: 4px solid var(--green); }
+        .summary-card.expense { border-bottom: 4px solid var(--red); }
+        .summary-card.balance { border-bottom: 4px solid var(--primary); background: var(--primary); color: white; }
+        .summary-card .label { font-size: 13px; font-weight: 600; margin-bottom: 8px; opacity: 0.8; }
+        .summary-card .value { font-size: 26px; font-weight: 800; }
+
+        /* Search & Filter */
+        .filters { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+        .search-box { flex: 1; min-width: 200px; position: relative; }
+        .search-box i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+        .search-box input { width: 100%; padding: 12px 14px 12px 40px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; outline: none; font-family: inherit; }
+        .search-box input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+        select { padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; outline: none; background: white; cursor: pointer; min-width: 160px; font-family: inherit; }
+        select:focus { border-color: var(--primary); }
+
+        /* Accordion Styles */
+        .accordion-list { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 24px; }
+        .accordion-item { border-bottom: 1px solid var(--border); }
+        .accordion-item:last-child { border-bottom: none; }
+        
+        .accordion-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px; cursor: pointer; background: var(--surface); transition: background 0.2s;
+        }
+        .accordion-header:hover { background: var(--bg); }
+        
+        .accordion-title { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 10px; color: var(--text); }
+        .accordion-icon { font-size: 12px; transition: transform 0.3s; color: var(--text-muted); }
+        .accordion-item.active .accordion-icon { transform: rotate(90deg); }
+        
+        .accordion-content { display: none; background: #f8fafc; padding: 0 16px; border-top: 1px solid var(--border); }
+        .accordion-item.active .accordion-content { display: block; padding: 16px; }
+        
+        .tx-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+        .tx-row:last-child { border-bottom: none; }
+        .tx-date { color: var(--text-muted); min-width: 90px; font-weight: 500; }
+        .tx-desc { flex: 1; padding: 0 10px; color: var(--text); }
+        .tx-amt { font-weight: 600; white-space: nowrap; }
+        
+        .text-green { color: var(--green); }
+        .text-red { color: var(--red); }
+        
+        .empty-state { padding: 30px; text-align: center; color: var(--text-muted); font-size: 14px; }
+
+        @media (max-width: 768px) {
+            .summary-grid { grid-template-columns: 1fr; gap: 12px; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .search-box { width: 100%; }
+            select { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-chart-pie" style="color:var(--primary);"></i> Choir Financial Health</h1>
+        <a href="dashboard.html" class="btn-back"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="summary-card income">
+            <div class="label"><i class="fas fa-arrow-up"></i> Total Income</div>
+            <div class="value text-green" id="totalIncome">KSh 0</div>
+        </div>
+        <div class="summary-card expense">
+            <div class="label"><i class="fas fa-arrow-down"></i> Total Expenses</div>
+            <div class="value text-red" id="totalExpenses">KSh 0</div>
+        </div>
+        <div class="summary-card balance">
+            <div class="label"><i class="fas fa-wallet"></i> Current Balance</div>
+            <div class="value" id="currentBalance">KSh 0</div>
+        </div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="filters">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Search by description (e.g., 'sweets', 'venue')..." oninput="filterAccordions()">
+        </div>
+        <select id="typeFilter" onchange="filterAccordions()">
+            <option value="all">All Transactions</option>
+            <option value="income">Income Only</option>
+            <option value="expense">Expenses Only</option>
+        </select>
+    </div>
+
+    <!-- INCOME SECTION -->
+    <div id="incomeSection" style="margin-bottom: 24px;">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--green); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-up"></i> Income Sources
+        </h3>
+        <div id="incomeCategories" class="accordion-list"></div>
+    </div>
+
+    <!-- EXPENSES SECTION -->
+    <div id="expenseSection">
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--red); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-down"></i> Where Money Goes
+        </h3>
+        <div id="expenseCategories" class="accordion-list"></div>
+    </div>
+</div>
+
+<script>
+    const SUPABASE_URL = 'https://skrvassehezrynudbahn.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNrcnZhc3NlaGV6cnludWRiYWhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MzUyMzAsImV4cCI6MjA5MjExMTIzMH0.iA93tmu9TCdmEhUxBLGRUE0fRdDha9-WPps8qNzd5a0';
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allTransactions = [];
+
+    async function init() {
+        // 1. Check Session
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) { window.location.href = '../login.html'; return; }
+
+        // 2. Load Summary Totals from View
+        const { data: balanceData } = await sb.from('choir_balance').select('*').single();
+        if (balanceData) {
+            document.getElementById('totalIncome').textContent = `KSh ${Number(balanceData.total_income).toLocaleString()}`;
+            document.getElementById('totalExpenses').textContent = `KSh ${Number(balanceData.total_expenses).toLocaleString()}`;
+            document.getElementById('currentBalance').textContent = `KSh ${Number(balanceData.current_balance).toLocaleString()}`;
+        }
+
+        // 3. Load Individual Transactions
+        const { data: txData, error } = await sb
+            .from('financial_transactions')
+            .select('*')
+            .eq('status', 'confirmed')
+            .order('date', { ascending: false });
+
+        if (error) {
+            document.getElementById('incomeCategories').innerHTML = `<div class="empty-state" style="color:var(--red);">Failed to load financial ledger.</div>`;
+            return;
+        }
+
+        allTransactions = txData || [];
+        filterAccordions(); // Initial render
+    }
+
+    function filterAccordions() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const typeFilter = document.getElementById('typeFilter').value;
+
+        // Filter the master array
+        const filtered = allTransactions.filter(t => {
+            const matchesSearch = (t.description && t.description.toLowerCase().includes(searchTerm)) || 
+                                  (t.category && t.category.toLowerCase().includes(searchTerm));
+            const matchesType = typeFilter === 'all' || t.transaction_type === typeFilter;
+            return matchesSearch && matchesType;
+        });
+
+        // Split by type
+        const incomeTx = filtered.filter(t => t.transaction_type === 'income');
+        const expenseTx = filtered.filter(t => t.transaction_type === 'expense');
+
+        // Hide sections if filtered out
+        document.getElementById('incomeSection').style.display = (typeFilter === 'expense') ? 'none' : 'block';
+        document.getElementById('expenseSection').style.display = (typeFilter === 'income') ? 'none' : 'block';
+
+        buildCategoryList(incomeTx, 'incomeCategories', true);
+        buildCategoryList(expenseTx, 'expenseCategories', false);
+    }
+
+    function buildCategoryList(transactions, containerId, isIncome) {
+        const container = document.getElementById(containerId);
+        
+        // Group by Category
+        const grouped = {};
+        transactions.forEach(t => {
+            const cat = t.category || 'Uncategorized';
+            if (!grouped[cat]) grouped[cat] = { total: 0, items: [] };
+            grouped[cat].total += Number(t.amount);
+            grouped[cat].items.push(t);
+        });
+
+        // Sort categories by total (highest first)
+        const sortedCategories = Object.keys(grouped).sort((a, b) => grouped[b].total - grouped[a].total);
+
+        if (sortedCategories.length === 0) {
+            container.innerHTML = `<div class="empty-state">No records found.</div>`;
+            return;
+        }
+
+        container.innerHTML = sortedCategories.map(catName => {
+            const cat = grouped[catName];
+            const colorClass = isIncome ? 'text-green' : 'text-red';
+            const prefix = isIncome ? '+' : '-';
+            
+            // Build the inner transaction rows
+            const innerRows = cat.items.map(t => {
+                const dateStr = new Date(t.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                return `
+                    <div class="tx-row">
+                        <span class="tx-date">${dateStr}</span>
+                        <span class="tx-desc">${t.description || 'No description provided'}</span>
+                        <span class="tx-amt ${colorClass}">KSh ${Number(t.amount).toLocaleString()}</span>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <div class="accordion-title">
+                            <i class="fas fa-chevron-right accordion-icon"></i>
+                            ${catName}
+                        </div>
+                        <div class="${colorClass}" style="font-weight: 700;">
+                            ${prefix} KSh ${cat.total.toLocaleString()}
+                        </div>
+                    </div>
+                    <div class="accordion-content">
+                        ${innerRows}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function toggleAccordion(element) {
+        // Optional: close other accordions when one is opened (true accordion behavior)
+        const allItems = document.querySelectorAll('.accordion-item');
+        allItems.forEach(item => {
+            if (item !== element.parentElement) item.classList.remove('active');
+        });
+        
+        // Toggle current
+        element.parentElement.classList.toggle('active');
+    }
+
+    // Initialize
+    init();
+</script>
+</body>
+</html>

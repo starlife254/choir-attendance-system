@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>Members View | University of Embu Choir</title>
+    
+    <!-- Libraries -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- In ALL HTML files, use this -->
-<script src="/cache-helper.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+    
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         :root {
@@ -32,6 +34,7 @@
         }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); min-height: 100vh; display: flex; color: var(--text-primary); }
 
+        /* Sidebar */
         .sidebar { width: var(--sidebar-w); min-height: 100vh; background: var(--surface); border-right: 0.5px solid var(--border); display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; z-index: 50; transition: transform .25s ease; }
         .sidebar-logo { padding: 20px 16px 16px; border-bottom: 0.5px solid var(--border); }
         .logo-icon { width: 38px; height: 38px; background: var(--indigo); border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
@@ -55,6 +58,7 @@
         .logout-link i { font-size: 17px; }
         .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.35); z-index: 40; }
 
+        /* Main & Topbar */
         .main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
         .topbar { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 0 28px; height: 56px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
         .topbar-left h2 { font-size: 16px; font-weight: 600; color: var(--text-primary); }
@@ -63,272 +67,92 @@
         .topbar-chip { background: var(--bg); border: 0.5px solid var(--border); border-radius: 40px; padding: 5px 12px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
         .hamburger { display: none; background: none; border: none; font-size: 22px; color: var(--text-primary); cursor: pointer; padding: 4px; }
 
+        /* Content */
         .content { padding: 24px 28px 40px; flex: 1; }
-        .two-col { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+        .page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .page-head h2 { font-size: 18px; font-weight: 700; }
+        .page-head p { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
 
-        .search-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; padding: 18px; position: sticky; top: 72px; }
-        .search-panel-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
-        .search-panel-title i { font-size: 16px; color: var(--indigo); }
-        .search-box { position: relative; margin-bottom: 14px; }
-        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--text-tertiary); }
-        .search-input { width: 100%; padding: 10px 14px 10px 38px; border: 0.5px solid var(--border); border-radius: 10px; font-size: 13px; background: var(--bg); font-family: inherit; outline: none; transition: border-color .15s; color: var(--text-primary); }
-        .search-input:focus { border-color: var(--indigo); }
-        .member-list { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-        .member-list-item { background: var(--bg); padding: 11px 14px; border-radius: 10px; cursor: pointer; transition: all .15s; border: 0.5px solid transparent; display: flex; align-items: center; gap: 12px; }
-        .member-list-item:hover { background: var(--indigo-light); border-color: var(--indigo-light); transform: translateX(3px); }
-        .member-list-item.selected { background: var(--indigo); color: #fff; border-color: var(--indigo); }
-        .member-list-item.selected .member-list-voice { opacity: .7; color: #fff; }
-        .member-list-avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--indigo-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-        .member-list-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .member-list-avatar span { font-size: 16px; font-weight: 600; color: var(--indigo); }
-        .member-list-info { flex: 1; }
-        .member-list-name { font-size: 14px; font-weight: 600; }
-        .member-list-voice { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-        .select-hint { font-size: 11px; color: var(--text-tertiary); text-align: center; margin-top: 10px; }
+        /* Summary Stats */
+        .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .summary .s { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px; display: flex; align-items: center; gap: 12px; }
+        .summary .s .icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+        .summary .s .icon.blue { background: #dbeafe; color: #1d4ed8; }
+        .summary .s .icon.green { background: var(--green-light); color: #047857; }
+        .summary .s .icon.red { background: var(--red-light); color: #b91c1c; }
+        .summary .s .icon.amber { background: var(--amber-light); color: #b45309; }
+        .summary .s .v { font-size: 22px; font-weight: 800; line-height: 1; color: var(--text-primary); }
+        .summary .s .l { font-size: 11.5px; color: var(--text-secondary); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-top: 2px; }
 
-        .detail-panel { display: flex; flex-direction: column; gap: 16px; }
+        /* Table & Filters */
+        .card { background: var(--surface); border-radius: 16px; padding: 20px; border: 0.5px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,.03); }
+        .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+        input, select { padding: 9px 14px; border: 0.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 13px; background: var(--bg); color: var(--text-primary); outline: none; transition: border-color .15s; }
+        input:focus, select:focus { border-color: var(--indigo); }
+        .search-input { flex: 1; min-width: 220px; }
         
-        .profile-card { 
-            background: linear-gradient(135deg, var(--indigo) 0%, #7c3aed 100%); 
-            border-radius: 20px; 
-            padding: 24px; 
-            color: #fff; 
-            display: none;
-            position: relative;
-            overflow: hidden;
-        }
-        .profile-card.active { display: block; animation: fadeIn .25s ease; }
-        .profile-content { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; position: relative; z-index: 1; }
-        .profile-avatar { 
-            width: 100px; 
-            height: 100px; 
-            border-radius: 50%; 
-            background: rgba(255,255,255,0.2); 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            overflow: hidden;
-            border: 3px solid rgba(255,255,255,0.4);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-        .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
-        .profile-avatar span { font-size: 48px; font-weight: 600; }
-        .profile-info { flex: 1; }
-        .profile-name { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
-        .profile-role { font-size: 14px; opacity: 0.85; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-        .profile-badges { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-        .profile-badge { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 40px; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
-
-        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-        .stat-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; transition: transform 0.15s, box-shadow 0.15s; cursor: default; }
-        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.08); }
-        .stat-number { font-size: 28px; font-weight: 700; }
-        .stat-label { color: var(--text-secondary); font-size: 12px; margin-top: 4px; }
-        .stat-card.present .stat-number { color: var(--green); }
-        .stat-card.late    .stat-number { color: var(--amber); }
-        .stat-card.absent  .stat-number { color: var(--red); }
-        .stat-card.rate    .stat-number { color: var(--indigo); }
-
-        .chart-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; padding: 18px; display: none; }
-        .chart-panel.active { display: block; animation: fadeIn .25s ease; }
-        .panel-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
-        .panel-title i { font-size: 16px; }
-
-        .penalties-panel { background: var(--surface); border: 0.5px solid var(--border); border-radius: 16px; padding: 18px; display: none; }
-        .penalties-panel.active { display: block; animation: fadeIn .25s ease; }
-        .penalty-summary { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; padding: 12px 14px; background: var(--bg); border-radius: 10px; font-size: 13px; }
-        .penalty-summary span { display: flex; gap: 5px; align-items: center; }
-
-        .penalty-item { background: var(--bg); padding: 12px 14px; border-radius: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; cursor: pointer; transition: background .15s; }
-        .penalty-item:hover { background: var(--indigo-light); }
-        .penalty-amount { font-size: 16px; font-weight: 700; color: var(--red); }
-        .penalty-status-badge { padding: 3px 10px; border-radius: 40px; font-size: 11px; font-weight: 600; }
-        .status-pending { background: var(--amber-light); color: #d97706; }
-        .status-paid    { background: var(--green-light);  color: #059669; }
-
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 0.5px solid var(--border); }
+        th { background: var(--bg); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); font-weight: 700; position: sticky; top: 0; z-index: 1; }
+        tr:hover td { background: #f8fafc; }
+        .pill { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; display: inline-block; }
+        .pill.blue { background: var(--indigo-light); color: var(--indigo); }
         
+        /* Registration Status */
+        .reg-status { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .reg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; vertical-align: middle; }
+        .reg-dot.on { background: var(--green); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+        .reg-dot.off { background: var(--red); box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+        .reg-status.on { color: #065f46; }
+        .reg-status.off { color: #991b1b; }
 
-        .empty-state { text-align: center; padding: 40px; color: var(--text-tertiary); font-size: 13px; }
-        .empty-state i { font-size: 28px; display: block; margin-bottom: 8px; }
-        .placeholder-state { text-align: center; padding: 60px 20px; color: var(--text-tertiary); background: var(--surface); border-radius: 16px; border: 1px dashed var(--border); }
-        .placeholder-state i { font-size: 40px; display: block; margin-bottom: 12px; }
+        /* Buttons */
+        .action-btn { padding: 9px 18px; border: none; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: opacity .15s, transform .1s; }
+        .action-btn:hover { opacity: .88; }
+        .action-btn:active { transform: scale(0.97); }
+        .btn-indigo { background: var(--indigo); color: #fff; }
+        .btn-outline { background: transparent; border: 0.5px solid var(--border); color: var(--text-primary); }
+        .btn-outline:hover { background: var(--bg); }
 
-        .emergency-info { background: var(--surface); border-radius: 16px; padding: 18px; border: 1px solid var(--border); display: none; }
-        .emergency-info .panel-title i { color: var(--green); }
-        .emergency-details { display: flex; flex-direction: column; gap: 8px; }
-        .emergency-details p { font-size: 13px; color: var(--text-secondary); }
-        .emergency-details p strong { color: var(--text-primary); }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        /* Modals */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: var(--surface); border-radius: 20px; padding: 28px 24px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); animation: modalIn 0.25s ease; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-header h3 { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .modal-close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-tertiary); }
+        .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--text-secondary); margin: 20px 0 10px; }
+        .section-title:first-child { margin-top: 0; }
 
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
+        /* Download Modal Specifics */
+        .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+        .option-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 14px; cursor: pointer; transition: .15s; position: relative; }
+        .option-card:hover { border-color: var(--indigo-light); background: #fafbff; }
+        .option-card.selected { border-color: var(--indigo); background: #f0f6ff; }
+        .option-card .title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+        .option-card .desc { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+        .option-card .check { position: absolute; top: 10px; right: 10px; color: var(--indigo); display: none; font-size: 16px; }
+        .option-card.selected .check { display: block; }
+        
+        .chk-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+        .chk { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; transition: .1s; border: 1px solid transparent; }
+        .chk:hover { background: var(--bg); }
+        .chk input { width: auto; margin: 0; }
+        .chk span { user-select: none; }
+        .chk input:checked + span { font-weight: 600; color: var(--indigo); }
+        
+        .field-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+        .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
+        .field label { font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .04em; }
+        
+        /* Mobile */
         .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.96); backdrop-filter: blur(12px); justify-content: space-around; padding: 8px 16px env(safe-area-inset-bottom, 12px); box-shadow: 0 -1px 0 var(--border); z-index: 50; }
         .bottom-nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-secondary); font-size: 10px; gap: 3px; padding: 6px 12px; border-radius: 40px; }
         .bottom-nav-item i { font-size: 22px; }
         .bottom-nav-item.active { color: var(--indigo); background: var(--indigo-light); }
 
-        /* Custom Penalty Modal Styles */
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.45);
-            backdrop-filter: blur(4px);
-            z-index: 200;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .modal-overlay.open { display: flex; }
-
-        .modal-box {
-            background: var(--surface);
-            border-radius: 20px;
-            padding: 28px 24px;
-            max-width: 420px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-            animation: modalIn 0.25s ease;
-        }
-
-        @keyframes modalIn {
-            from { opacity: 0; transform: scale(0.95) translateY(10px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-
-        .modal-box h3 {
-            font-size: 18px;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .modal-close-btn {
-            background: none;
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: var(--text-tertiary);
-            transition: color .15s;
-        }
-        .modal-close-btn:hover { color: var(--text-primary); }
-
-        .form-group {
-            margin-bottom: 14px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            font-size: 12px;
-        }
-
-        .form-group label i { font-size: 14px; }
-
-        .form-input, .form-select {
-            width: 100%;
-            padding: 10px 14px;
-            border: 0.5px solid var(--border);
-            border-radius: 10px;
-            font-size: 13px;
-            font-family: inherit;
-            background: var(--bg);
-            color: var(--text-primary);
-            outline: none;
-            transition: border-color .15s;
-        }
-
-        .form-input:focus, .form-select:focus {
-            border-color: var(--indigo);
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 0.5px solid var(--border);
-            color: var(--text-primary);
-            padding: 9px 18px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            transition: background .15s, transform .1s;
-        }
-        .btn-outline:hover { background: var(--bg); }
-        .btn-outline:active { transform: scale(0.97); }
-
-        .btn-amber { 
-            background: var(--amber); 
-            color: #fff; 
-            border: none; 
-            padding: 9px 18px; 
-            border-radius: 10px; 
-            font-size: 13px; 
-            font-weight: 600; 
-            cursor: pointer; 
-            display: inline-flex; 
-            align-items: center; 
-            gap: 7px; 
-            transition: opacity .15s, transform .1s; 
-        }
-        .btn-amber:hover { opacity: .88; }
-        .btn-amber:active { transform: scale(0.97); }
-        .btn-amber:disabled { opacity: .6; cursor: not-allowed; }
-
-        .action-btn {
-            padding: 9px 18px;
-            border: none;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            transition: opacity .15s, transform .1s;
-        }
-        .action-btn:hover { opacity: .88; }
-        .action-btn:active { transform: scale(0.97); }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 10px;
-            border-radius: 40px;
-            font-size: 11px;
-            font-weight: 600;
-            white-space: nowrap;
-        }
-        .pill-amber { background: var(--amber-light); color: #854d0e; }
-        .pill-red { background: var(--red-light); color: #991b1b; }
-
-        .member-name-display {
-            padding: 8px 14px;
-            background: var(--bg);
-            border-radius: 8px;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 900px)  { .two-col { grid-template-columns: 1fr; } .search-panel { position: static; } }
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); box-shadow: 4px 0 24px rgba(0,0,0,0.12); }
             .sidebar-overlay.open { display: block; }
@@ -337,12 +161,13 @@
             .content { padding: 16px 16px 90px; }
             .topbar { padding: 0 16px; }
             .bottom-nav { display: flex; }
-            .stats-grid { grid-template-columns: 1fr 1fr; }
-            .profile-content { flex-direction: column; text-align: center; }
-            .profile-badges { justify-content: center; }
-            .form-row { grid-template-columns: 1fr; }
+            .summary { grid-template-columns: 1fr 1fr; }
             .modal-box { padding: 20px 16px; }
+            table { display: block; overflow-x: auto; white-space: nowrap; }
         }
+        @media (max-width: 480px) { .summary { grid-template-columns: 1fr; } }
+        
+        .hidden { display: none !important; }
         button { cursor: pointer; touch-action: manipulation; }
     </style>
 </head>
@@ -365,20 +190,20 @@
         <a href="analytics.html" class="nav-item"><i class="ti ti-trending-up"></i> Analytics</a>
 
         <div class="nav-section-label">Management</div>
-        <a href="apologies.html" class="nav-item active"><i class="ti ti-file-text"></i> Apologies</a>
-        <a href="members.html" class="nav-item"><i class="ti ti-users"></i> Members view</a>
+        <a href="apologies.html" class="nav-item"><i class="ti ti-file-text"></i> Apologies</a>
+        <a href="members.html" class="nav-item active"><i class="ti ti-users"></i> Members view</a>
         <a href="edit-members.html" class="nav-item"><i class="ti ti-users"></i> Edit Members</a>
         <a href="manage-members.html" class="nav-item"><i class="ti ti-user-edit"></i> Manage members</a>
         <a href="confirm-payments.html" class="nav-item"><i class="ti ti-cash"></i> Confirm penalties</a>
         <a href="finance.html" class="nav-item"><i class="ti ti-currency-dollar"></i> Finance Management</a>
-            <a href="registration-fees.html" class="nav-item">
-    <i class="ti ti-id-badge"></i> Registration Fees
-</a>
-<a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
-<a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+        <a href="registration-fees.html" class="nav-item"><i class="ti ti-id-badge"></i> Registration Fees</a>
+        <a href="events.html" class="nav-item"><i class="ti ti-calendar-event"></i> Events</a>
+        <a href="music-scores.html" class="nav-item"><i class="ti ti-music"></i> Music Scores</a>
+        
         <div class="nav-section-label">Committee</div>
         <a href="executive.html" class="nav-item"><i class="fas fa-users-cog"></i> Executive Committee</a>
         <a href="voice_reps.html" class="nav-item"><i class="fas fa-microphone"></i> Voice Leaders</a>
+        
         <div class="nav-section-label">Recognition</div>
         <a href="hall-of-fame.html" class="nav-item"><i class="ti ti-trophy"></i> Hall of Fame</a>
     </nav>
@@ -397,109 +222,186 @@
         <div style="display:flex;align-items:center;gap:14px;">
             <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu"><i class="ti ti-menu-2"></i></button>
             <div class="topbar-left">
-                <h2>Members View</h2>
-                <p>Search and view individual member attendance</p>
+                <h2>Members</h2>
+                <p>View, search, and export the choir roster</p>
             </div>
         </div>
         <div class="topbar-right"><div class="topbar-chip" id="topTime">--:--</div></div>
     </header>
 
     <main class="content">
-        <div class="two-col">
-            <div class="search-panel">
-                <div class="search-panel-title"><i class="ti ti-search"></i> Find a member</div>
-                <div class="search-box">
-                    <i class="ti ti-search"></i>
-                    <input type="text" id="searchInput" class="search-input" placeholder="Search by name or voice part…">
-                </div>
-                <div id="memberList" class="member-list">
-                    <div class="empty-state"><i class="ti ti-loader"></i> Loading members…</div>
-                </div>
-                <p class="select-hint">Click a member to view their attendance &amp; penalties</p>
+        <!-- Page Header -->
+        <div class="page-head">
+            <div>
+                <h2>Member Roster</h2>
+                <p>Search by name, voice part, or check registration status.</p>
             </div>
+            <button class="action-btn btn-indigo" onclick="openDownloadModal()">
+                <i class="ti ti-download"></i> Download List
+            </button>
+        </div>
 
-            <div class="detail-panel">
-                <div id="profileCard" class="profile-card"></div>
-                
-                <div id="emergencyCard" class="emergency-info">
-                    <div class="panel-title"><i class="ti ti-phone-call" style="color:var(--green)"></i> Emergency Contact</div>
-                    <div class="emergency-details">
-                        <p><strong>📞 Phone:</strong> <span id="memberPhone">-</span></p>
-                        <div class="form-row">
-                            <p><strong>👤 Emergency Contact:</strong> <span id="emergencyName">-</span></p>
-                            <p><strong>🔗 Relationship:</strong> <span id="emergencyRelationship">-</span></p>
-                        </div>
-                        <p><strong>📱 Emergency Phone:</strong> <span id="emergencyPhone">-</span></p>
-                    </div>
+        <!-- Summary Stats -->
+        <div class="summary">
+            <div class="s">
+                <div class="icon blue"><i class="ti ti-users"></i></div>
+                <div>
+                    <div class="v" id="statTotal">—</div>
+                    <div class="l">Total Members</div>
                 </div>
+            </div>
+            <div class="s">
+                <div class="icon green"><i class="ti ti-user-check"></i></div>
+                <div>
+                    <div class="v" id="statRegistered" style="color:var(--green)">—</div>
+                    <div class="l">App Registered</div>
+                </div>
+            </div>
+            <div class="s">
+                <div class="icon red"><i class="ti ti-user-x"></i></div>
+                <div>
+                    <div class="v" id="statPending" style="color:var(--red)">—</div>
+                    <div class="l">Not Registered</div>
+                </div>
+            </div>
+            <div class="s">
+                <div class="icon amber"><i class="ti ti-percentage"></i></div>
+                <div>
+                    <div class="v" id="statRate">—</div>
+                    <div class="l">Sign-up Rate</div>
+                </div>
+            </div>
+        </div>
 
-                <div class="stats-grid" id="statsGrid"></div>
-                <div id="chartContainer" class="chart-panel">
-                    <div class="panel-title"><i class="ti ti-chart-line" style="color:var(--indigo)"></i> Attendance trend (last 30 days)</div>
-                    <canvas id="trendChart" height="90"></canvas>
-                </div>
-                
-                <div id="penaltiesContainer" class="penalties-panel">
-                    <div class="panel-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                        <span><i class="ti ti-cash" style="color:var(--red)"></i> Penalties &amp; fines</span>
-                        <button onclick="showAddCustomPenalty()" class="action-btn btn-amber" style="padding:6px 14px; font-size:12px;">
-                            <i class="ti ti-plus"></i> Add Custom Penalty
-                        </button>
-                    </div>
-                    <div id="penaltySummary" class="penalty-summary"></div>
-                    <div id="penaltiesList"></div>
-                </div>
-
-                <div id="placeholderState" class="placeholder-state">
-                    <i class="ti ti-user-search" style="color:var(--text-tertiary)"></i>
-                    Select a member on the left to view their full attendance record and penalties.
-                </div>
+        <!-- Filters & Table -->
+        <div class="card">
+            <div class="filters">
+                <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by name, email, phone, department..." oninput="renderTable()">
+                <select id="voiceFilter" onchange="renderTable()">
+                    <option value="">All Voice Parts</option>
+                    <option>Soprano</option><option>Alto</option><option>Tenor</option><option>Bass</option>
+                </select>
+                <select id="statusFilter" onchange="renderTable()">
+                    <option value="active">Active Members</option>
+                    <option value="alumni">Alumni</option>
+                    <option value="">Everyone</option>
+                </select>
+                <select id="regFilter" onchange="renderTable()">
+                    <option value="">Any Sign-up Status</option>
+                    <option value="registered">✅ Registered only</option>
+                    <option value="pending">⚠️ Not registered only</option>
+                </select>
+            </div>
+            <div style="overflow-x:auto">
+          <table id="memberTable">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>System ID</th>
+            <th>Actual Reg No.</th>
+            <th>System Email</th>
+            <th>Actual Email</th>
+            <th>M-Pesa Number</th>
+            <th>M-Pesa Name</th>
+            <th>Voice</th>
+            <th>Sign-up</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody">
+        <tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-secondary)">Loading members...</td></tr>
+    </tbody>
+</table>
             </div>
         </div>
     </main>
 </div>
 
-<!-- Custom Penalty Modal -->
-<div class="modal-overlay" id="customPenaltyModal">
+<!-- DOWNLOAD MODAL -->
+<div class="modal-overlay" id="downloadModal">
     <div class="modal-box">
         <div class="modal-header">
-            <h3><i class="ti ti-cash" style="color:var(--amber)"></i> Add Custom Penalty</h3>
-            <button class="modal-close-btn" onclick="closeCustomPenaltyModal()">&times;</button>
+            <h3><i class="ti ti-download"></i> Download Member List</h3>
+            <button class="modal-close-btn" onclick="closeDownloadModal()">&times;</button>
         </div>
-        <div>
-            <div class="form-group">
-                <label><i class="ti ti-user"></i> Member</label>
-                <div class="member-name-display" id="penaltyMemberName">—</div>
+        
+        <div class="section-title">1 · Choose what to include</div>
+        <div class="option-grid" id="scopeOptions">
+            <div class="option-card selected" data-scope="active">
+                <div class="title"><i class="ti ti-users"></i> Active</div>
+                <div class="desc">Current roster</div>
+                <i class="ti ti-circle-check check"></i>
             </div>
-            <div class="form-group">
-                <label><i class="ti ti-list"></i> Penalty Type</label>
-                <select id="customPenaltyType" class="form-select">
-                    <option value="phone">📱 Using Phone During Practice</option>
-                    <option value="disruptive">🗣️ Disruptive Behavior</option>
-                    <option value="uniform">👕 Incorrect Uniform</option>
-                    <option value="tardy">⏰ Excessive Tardiness</option>
-                    <option value="unprepared">📝 Unprepared for Practice</option>
-                    <option value="other">📌 Other (specify below)</option>
+            <div class="option-card" data-scope="alumni">
+                <div class="title"><i class="ti ti-user-off"></i> Alumni</div>
+                <div class="desc">Former members</div>
+                <i class="ti ti-circle-check check"></i>
+            </div>
+            <div class="option-card" data-scope="all">
+                <div class="title"><i class="ti ti-users-group"></i> Everyone</div>
+                <div class="desc">Active + Alumni</div>
+                <i class="ti ti-circle-check check"></i>
+            </div>
+            <div class="option-card" data-scope="voice">
+                <div class="title"><i class="ti ti-music"></i> By Voice</div>
+                <div class="desc">Pick a voice part</div>
+                <i class="ti ti-circle-check check"></i>
+            </div>
+        </div>
+
+        <div id="voicePicker" class="field-row hidden" style="margin-top:12px">
+            <div class="field">
+                <label>Voice Part</label>
+                <select id="voiceSelect" style="width:100%">
+                    <option>Soprano</option><option>Alto</option><option>Tenor</option><option>Bass</option>
                 </select>
             </div>
-            <div class="form-group" id="customReasonGroup" style="display:none;">
-                <label><i class="ti ti-pencil"></i> Custom Reason *</label>
-                <input type="text" id="customPenaltyReason" class="form-input" placeholder="e.g., Not following instructions">
+        </div>
+
+               <div class="section-title">2 · Columns to include</div>
+<div class="chk-list">
+    <label class="chk"><input type="checkbox" checked data-col="name"><span>Full Name</span></label>
+    <label class="chk"><input type="checkbox" checked data-col="member_id"><span>System ID</span></label>
+    <label class="chk"><input type="checkbox" checked data-col="actual_reg_number"><span>Actual Reg No.</span></label>
+    <label class="chk"><input type="checkbox" checked data-col="voice_part"><span>Voice Part</span></label>
+    <label class="chk"><input type="checkbox" checked data-col="department"><span>Department</span></label>
+    <label class="chk"><input type="checkbox" data-col="email"><span>System Email</span></label>
+    <label class="chk"><input type="checkbox" data-col="actual_email"><span>Actual Email</span></label>
+    <label class="chk"><input type="checkbox" data-col="contact"><span>Phone</span></label>
+    <label class="chk"><input type="checkbox" data-col="mpesa_number"><span>M-Pesa Number</span></label>
+    <label class="chk"><input type="checkbox" data-col="mpesa_name"><span>M-Pesa Name</span></label>
+    <label class="chk"><input type="checkbox" data-col="registration"><span>Sign-up Status</span></label>
+</div>
+
+        <div class="section-title">3 · Format &amp; sort</div>
+        <div class="field-row">
+            <div class="field">
+                <label>Format</label>
+                <select id="formatSelect" style="width:100%">
+                    <option value="pdf">PDF — formatted table</option>
+                    <option value="pdf-simple">PDF — compact list</option>
+                    <option value="csv">CSV — Excel / Sheets</option>
+                </select>
             </div>
-            <div class="form-group">
-                <label><i class="ti ti-calendar"></i> Date</label>
-                <input type="date" id="customPenaltyDate" class="form-input">
+            <div class="field">
+                <label>Sort by</label>
+                <select id="sortSelect" style="width:100%">
+                    <option value="name">Name (A → Z)</option>
+                    <option value="voice_part">Voice Part</option>
+                    <option value="member_id">Member ID</option>
+                    <option value="department">Department</option>
+                </select>
             </div>
-            <div class="form-group">
-                <label><i class="ti ti-cash"></i> Amount (KSh)</label>
-                <input type="number" id="customPenaltyAmount" class="form-input" placeholder="e.g., 50" min="0">
-            </div>
-            <div style="display:flex; gap:10px; margin-top:8px;">
-                <button type="button" onclick="closeCustomPenaltyModal()" class="btn-outline" style="flex:1; justify-content:center;">Cancel</button>
-                <button type="button" onclick="submitCustomPenalty()" class="btn-amber" style="flex:1; justify-content:center;">
-                    <i class="ti ti-device-floppy"></i> Add Penalty
-                </button>
-            </div>
+        </div>
+
+        <div id="previewBox" style="margin-top:16px;padding:12px 14px;background:var(--bg);border-radius:9px;font-size:12.5px;color:var(--text-secondary);border:1px dashed var(--border)">
+            <i class="ti ti-info-circle"></i> Choose your options, then click <strong>Generate</strong>.
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:20px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <button type="button" onclick="closeDownloadModal()" class="action-btn btn-outline" style="flex:1; justify-content:center;">Cancel</button>
+            <button type="button" class="action-btn btn-indigo" id="genBtn" onclick="generateDownload()" style="flex:1; justify-content:center;">
+                <i class="ti ti-download"></i> Generate List
+            </button>
         </div>
     </div>
 </div>
@@ -507,559 +409,352 @@
 <nav class="bottom-nav">
     <a href="index.html" class="bottom-nav-item"><i class="ti ti-layout-dashboard"></i><span>Home</span></a>
     <a href="mark-attendance.html" class="bottom-nav-item"><i class="ti ti-circle-check"></i><span>Mark</span></a>
+    <a href="members.html" class="bottom-nav-item active"><i class="ti ti-users"></i><span>Members</span></a>
     <a href="reports.html" class="bottom-nav-item"><i class="ti ti-chart-bar"></i><span>Reports</span></a>
-    <a href="analytics.html" class="bottom-nav-item"><i class="ti ti-trending-up"></i><span>Analytics</span></a>
 </nav>
 
 <script>
     const SUPABASE_URL = 'https://skrvassehezrynudbahn.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNrcnZhc3NlaGV6cnludWRiYWhuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY1MzUyMzAsImV4cCI6MjA5MjExMTIzMH0.iA93tmu9TCdmEhUxBLGRUE0fRdDha9-WPps8qNzd5a0';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    let allMembers = [], selectedMember = null, trendChart;
-    let profilePhotoMap = {};
+    let allMembers = [];
 
-    function escapeHtml(str) { if (!str) return ''; return String(str).replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
-    
-    function tick() { 
-        document.getElementById('topTime').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
-    }
-    setInterval(tick,1000); tick();
-    
-    function toggleSidebar() { 
-        document.getElementById('sidebar').classList.toggle('open'); 
-        document.getElementById('sidebarOverlay').classList.toggle('open'); 
-    }
-    function closeSidebar()  { 
-        document.getElementById('sidebar').classList.remove('open'); 
-        document.getElementById('sidebarOverlay').classList.remove('open'); 
-    }
-    
-    async function doLogout() { 
-        try { await supabaseClient.auth.signOut(); } catch {} 
-        window.location.href = '../login.html';
-    }
-    
-    async function loadUserInfo() {
-        try {
-            const { data: { user } } = await supabaseClient.auth.getUser();
-            if (!user) return;
-            const name = user.email?.split('@')[0] || 'Admin';
-            document.getElementById('userName').textContent = name;
-            document.getElementById('userAvatar').innerHTML = `<span>${name.charAt(0).toUpperCase()}</span>`;
-            
-            const { data: profile } = await supabaseClient
-                .from('user_profiles')
-                .select('profile_photo_url, full_name')
-                .eq('user_id', user.id)
-                .maybeSingle();
-                
-            if (profile) {
-                if (profile.full_name) {
-                    const fn = profile.full_name.split(' ')[0];
-                    document.getElementById('userName').textContent = fn;
-                }
-                if (profile.profile_photo_url) {
-                    const cleanUrl = profile.profile_photo_url.split(',')[0].trim();
-                    document.getElementById('userAvatar').innerHTML = `<img src="${cleanUrl}?t=${Date.now()}" alt="Admin">`;
-                }
-            }
-        } catch(e) { console.warn(e); }
+    // ── INIT ──
+    function tick() { document.getElementById('topTime').textContent = new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}); }
+    setInterval(tick, 1000); tick();
+
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('open'); }
+    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('open'); }
+    async function doLogout() { try { await sb.auth.signOut(); } catch {} window.location.href = '../login.html'; }
+
+    async function init() {
+        // Auth Check
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) { window.location.href = '../login.html'; return; }
+
+        // Load User info
+        const name = session.user.email?.split('@')[0] || 'Admin';
+        document.getElementById('userName').textContent = name;
+        document.getElementById('userAvatar').innerHTML = `<span>${name.charAt(0).toUpperCase()}</span>`;
+
+        // Load Data
+        await loadMembers();
     }
 
-    async function loadProfilePhotos() {
-        try {
-            const { data: userMembers, error: umError } = await supabaseClient
-                .from('user_members')
-                .select('member_id, user_id');
+    // ── LOAD DATA ──
+    async function loadMembers() {
+        // 1. Fetch all non-admin members
+        const { data: members, error } = await sb.from('members')
+            .select('*')
+            .neq('role', 'admin')
+            .order('name');
             
-            if (umError) {
-                console.error('Error loading user_members:', umError.message);
-                return;
-            }
-            
-            if (!userMembers || userMembers.length === 0) return;
-            
-            const userIds = [...new Set(userMembers.map(um => um.user_id))];
-            
-            const { data: profiles, error: pError } = await supabaseClient
-                .from('user_profiles')
-                .select('user_id, profile_photo_url')
-                .in('user_id', userIds)
-                .not('profile_photo_url', 'is', null);
-            
-            if (pError) {
-                console.error('Error loading user_profiles:', pError.message);
-                return;
-            }
-            
-            if (!profiles || profiles.length === 0) return;
-            
-            const userPhotoMap = {};
-            profiles.forEach(profile => {
-                if (profile.user_id && profile.profile_photo_url) {
-                    let cleanUrl = profile.profile_photo_url.split(',')[0].trim();
-                    userPhotoMap[profile.user_id] = cleanUrl;
-                }
-            });
-            
-            userMembers.forEach(um => {
-                if (userPhotoMap[um.user_id]) {
-                    profilePhotoMap[um.member_id] = userPhotoMap[um.user_id];
-                }
-            });
-            
-        } catch(e) {
-            console.error('Error in loadProfilePhotos:', e);
-        }
-    }
-
-    async function loadMembersList() {
-        const { data: members, error } = await supabaseClient
-            .from('members')
-            .select('member_id, name, voice_part, status')
-            .order('name', { ascending: true });
-            
-        if (error) { 
-            document.getElementById('memberList').innerHTML = '<div class="empty-state"><i class="ti ti-alert-circle"></i> Error loading members</div>'; 
-            return; 
-        }
-        
-        allMembers = members.filter(m => m.status === 'active');
-        await loadProfilePhotos();
-        renderMemberList(allMembers);
-    }
-
-    function renderMemberList(members) {
-        const container = document.getElementById('memberList');
-        if (!members.length) {
-            container.innerHTML = '<div class="empty-state"><i class="ti ti-user-off"></i> No members found</div>';
+        if (error) {
+            document.getElementById('tableBody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--red);padding:30px">Error loading members</td></tr>`;
             return;
         }
         
-        container.innerHTML = members.map(m => {
-            const photoUrl = profilePhotoMap[m.member_id];
-            let avatarHtml = '';
-            if (photoUrl) {
-                avatarHtml = `<img src="${photoUrl}?t=${Date.now()}" alt="${escapeHtml(m.name)}" onerror="this.onerror=null; this.parentElement.innerHTML='<span>${escapeHtml(m.name.charAt(0).toUpperCase())}</span>';">`;
-            } else {
-                avatarHtml = `<span>${escapeHtml(m.name.charAt(0).toUpperCase())}</span>`;
-            }
-            
-            return `
-                <div class="member-list-item" onclick="selectMember('${m.member_id}')" id="member-item-${m.member_id}">
-                    <div class="member-list-avatar">
-                        ${avatarHtml}
-                    </div>
-                    <div class="member-list-info">
-                        <div class="member-list-name">${escapeHtml(m.name)}</div>
-                        <div class="member-list-voice">${escapeHtml(m.voice_part)}</div>
-                    </div>
-                    <i class="ti ti-chevron-right" style="font-size:16px;color:var(--text-tertiary)"></i>
-                </div>
-            `;
-        }).join('');
-    }
+        allMembers = members || [];
 
-    function searchMembers() {
-        const q = document.getElementById('searchInput').value.toLowerCase();
-        const filtered = allMembers.filter(m => 
-            m.name.toLowerCase().includes(q) || 
-            m.voice_part.toLowerCase().includes(q) ||
-            m.member_id.toLowerCase().includes(q)
-        );
-        renderMemberList(filtered);
-    }
+        // 2. Fetch user_members to find who has registered
+        const { data: links } = await sb.from('user_members').select('member_id');
+        const registeredSet = new Set((links || []).map(l => l.member_id));
 
-    async function selectMember(memberId) {
-        selectedMember = allMembers.find(m => m.member_id === memberId);
-        if (!selectedMember) return;
-        
-        document.querySelectorAll('.member-list-item').forEach(el => {
-            el.classList.remove('selected');
+        // 3. Attach registration flag to each member
+        allMembers.forEach(m => {
+            m._registered = registeredSet.has(m.member_id);
         });
-        const selectedEl = document.getElementById(`member-item-${memberId}`);
-        if (selectedEl) selectedEl.classList.add('selected');
-        
-        document.getElementById('placeholderState').style.display = 'none';
-        document.getElementById('profileCard').classList.add('active');
-        document.getElementById('chartContainer').classList.add('active');
-        document.getElementById('penaltiesContainer').classList.add('active');
-        
-        await loadMemberData(selectedMember);
+
+        renderTable();
+        updateStats();
     }
 
-    
-    async function loadMemberData(member) {
-        if (!member) return;
-        
-        // Calculate late fees before loading penalties
-       
-        
-        const photoUrl = profilePhotoMap[member.member_id];
-        let avatarHtml = '';
-        if (photoUrl) {
-            avatarHtml = `<img src="${photoUrl}?t=${Date.now()}" alt="${escapeHtml(member.name)}" onerror="this.onerror=null; this.parentElement.innerHTML='<span>${escapeHtml(member.name.charAt(0).toUpperCase())}</span>';">`;
-        } else {
-            avatarHtml = `<span>${escapeHtml(member.name.charAt(0).toUpperCase())}</span>`;
-        }
-        
-        document.getElementById('profileCard').innerHTML = `
-            <div class="profile-content">
-                <div class="profile-avatar">
-                    ${avatarHtml}
-                </div>
-                <div class="profile-info">
-                    <div class="profile-name">${escapeHtml(member.name)}</div>
-                    <div class="profile-role">
-                        <i class="ti ti-microphone" style="font-size:14px"></i> ${escapeHtml(member.voice_part)}
-                    </div>
-                    <div class="profile-badges">
-                        <span class="profile-badge"><i class="ti ti-id" style="font-size:12px"></i> ${escapeHtml(member.member_id)}</span>
-                        <span class="profile-badge"><i class="ti ti-status-${member.status === 'active' ? 'online' : 'offline'}" style="font-size:12px"></i> ${member.status || 'active'}</span>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        const { data: attendance } = await supabaseClient
-            .from('attendance')
-            .select('*')
-            .eq('member_id', member.member_id)
-            .order('date', { ascending: true });
-            
-        const present = attendance?.filter(a => a.status === 'Present').length || 0;
-        const late    = attendance?.filter(a => a.status === 'Late').length || 0;
-        const absent  = attendance?.filter(a => a.status === 'Absent').length || 0;
-        const total   = present + late + absent;
-        const pct     = total > 0 ? ((present + late) / total * 100).toFixed(1) : 0;
-        
-        document.getElementById('statsGrid').innerHTML = `
-            <div class="stat-card present">
-                <div class="stat-number">${present}</div>
-                <div class="stat-label">✅ Present</div>
-            </div>
-            <div class="stat-card late">
-                <div class="stat-number">${late}</div>
-                <div class="stat-label">⏰ Late</div>
-            </div>
-            <div class="stat-card absent">
-                <div class="stat-number">${absent}</div>
-                <div class="stat-label">❌ Absent</div>
-            </div>
-            <div class="stat-card rate">
-                <div class="stat-number">${pct}%</div>
-                <div class="stat-label">Attendance Rate</div>
-            </div>
-        `;
+    function updateStats() {
+        // Stats computed against ACTIVE members only
+        const active = allMembers.filter(m => m.status === 'active');
+        const total = active.length;
+        const regCount = active.filter(m => m._registered).length;
+        const pending = total - regCount;
+        const rate = total ? Math.round(regCount / total * 100) : 0;
 
-        const { data: userProfile } = await supabaseClient
-            .from('user_profiles')
-            .select('phone, emergency_contact, emergency_phone, emergency_relationship')
-            .eq('member_id', member.member_id)
-            .maybeSingle();
+        document.getElementById('statTotal').textContent = total;
+        document.getElementById('statRegistered').textContent = regCount;
+        document.getElementById('statPending').textContent = pending;
+        document.getElementById('statRate').textContent = rate + '%';
+    }
 
-        const emergencyCard = document.getElementById('emergencyCard');
-        if (userProfile && (userProfile.phone || userProfile.emergency_contact || userProfile.emergency_phone || userProfile.emergency_relationship)) {
-            document.getElementById('memberPhone').textContent = userProfile.phone || 'Not provided';
-            document.getElementById('emergencyName').textContent = userProfile.emergency_contact || 'Not provided';
-            document.getElementById('emergencyRelationship').textContent = userProfile.emergency_relationship || 'Not specified';
-            document.getElementById('emergencyPhone').textContent = userProfile.emergency_phone || 'Not provided';
-            emergencyCard.style.display = 'block';
-        } else {
-            emergencyCard.style.display = 'none';
-        }
+           function renderTable() {
+        const q = (document.getElementById('searchInput').value || '').toLowerCase();
+        const vf = document.getElementById('voiceFilter').value;
+        const sf = document.getElementById('statusFilter').value;
+        const rf = document.getElementById('regFilter').value;
 
-        const last30Days = [], presentData = [], lateData = [];
-        for (let i = 29; i >= 0; i--) {
-            const date = new Date(); 
-            date.setDate(date.getDate() - i);
-            const dateStr = date.toISOString().split('T')[0];
-            last30Days.push(dateStr.substring(5));
-            const dayAtt = attendance?.filter(a => a.date === dateStr) || [];
-            presentData.push(dayAtt.filter(a => a.status === 'Present').length);
-            lateData.push(dayAtt.filter(a => a.status === 'Late').length);
+        const rows = allMembers.filter(m => {
+            const hay = `${m.name || ''} ${m.pf_number || ''} ${m.email || ''} ${m.actual_email || ''} ${m.actual_reg_number || ''} ${m.department || ''} ${m.contact || ''} ${m.mpesa_number || ''} ${m.mpesa_name || ''}`.toLowerCase();
+            const match = !q || hay.includes(q);
+            const v = !vf || m.voice_part === vf;
+            const s = !sf || m.status === sf;
+            const r = !rf || (rf === 'registered' ? m._registered : !m._registered);
+            return match && v && s && r;
+        });
+
+        document.getElementById('tableBody').innerHTML = rows.map(m => `
+            <tr onclick="location.href='member-detail.html?id=${encodeURIComponent(m.member_id)}'" style="cursor:pointer">
+                <td><strong>${m.name}</strong></td>
+                <td><span style="color:var(--text-secondary)">${m.member_id}</span></td>
+                <td>${m.actual_reg_number || '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td>${m.email || '—'}</td>
+                <td>${m.actual_email || '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td>${m.mpesa_number || '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td>${m.mpesa_name || '<span style="color:var(--text-tertiary)">—</span>'}</td>
+                <td><span class="pill blue">${m.voice_part || '—'}</span></td>
+                <td>
+                    ${m._registered
+                        ? '<span class="reg-status on"><span class="reg-dot on"></span>Registered</span>'
+                        : '<span class="reg-status off"><span class="reg-dot off"></span>Not registered</span>'}
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text-secondary);padding:30px">No members found matching your filters.</td></tr>';
+    }
+
+    // ── DOWNLOAD LOGIC ──
+    let currentScope = 'active';
+
+    function openDownloadModal() { 
+        document.getElementById('downloadModal').classList.add('open'); 
+    }
+    function closeDownloadModal() { 
+        document.getElementById('downloadModal').classList.remove('open'); 
+    }
+
+    document.querySelectorAll('#scopeOptions .option-card').forEach(card => {
+        card.addEventListener('click', () => {
+            document.querySelectorAll('#scopeOptions .option-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            currentScope = card.dataset.scope;
+            document.getElementById('voicePicker').classList.toggle('hidden', currentScope !== 'voice');
+        });
+    });
+
+    document.getElementById('downloadModal').addEventListener('click', e => {
+        if (e.target.id === 'downloadModal') closeDownloadModal();
+    });
+
+    async function generateDownload() {
+        const btn = document.getElementById('genBtn');
+        const original = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ti ti-loader"></i> Generating...';
+        const preview = document.getElementById('previewBox');
+
+        try {
+            // 1. Determine Scope
+            let q = sb.from('members').select('*');
+            if (currentScope === 'active') q = q.eq('status', 'active').neq('role', 'admin');
+            else if (currentScope === 'alumni') q = q.eq('status', 'alumni');
+            else if (currentScope === 'voice') {
+                const v = document.getElementById('voiceSelect').value;
+                q = q.eq('voice_part', v).eq('status', 'active');
+            } else {
+                q = q.neq('role', 'admin');
+            }
+
+            const { data: members, error } = await q;
+            if (error) throw error;
+            if (!members || !members.length) throw new Error('No members matched your filters.');
+
+            // 2. Fetch Registration Links
+            const { data: links } = await sb.from('user_members').select('member_id');
+            const regSet = new Set((links || []).map(l => l.member_id));
+            members.forEach(m => { m._registered = regSet.has(m.member_id); });
+
+            // 3. Determine Columns
+            const cols = [...document.querySelectorAll('.chk input[type=checkbox]:checked')].map(c => c.dataset.col);
+            if (!cols.length) throw new Error('Pick at least one column to include.');
+
+            // 4. Sort Data
+            const sortKey = document.getElementById('sortSelect').value;
+            members.sort((a, b) => String(a[sortKey] || '').localeCompare(String(b[sortKey] || '')));
+
+            // 5. Generate File
+            const format = document.getElementById('formatSelect').value;
+            const scopeLabel = {
+                active: 'Active Members',
+                alumni: 'Alumni',
+                all: 'All Members',
+                voice: `Voice Part: ${document.getElementById('voiceSelect').value}`
+            }[currentScope];
+
+            if (format === 'csv') exportCSV(members, cols, scopeLabel);
+            else if (format === 'pdf') exportPDFFormatted(members, cols, scopeLabel);
+            else exportPDFSimple(members, cols, scopeLabel);
+
+            preview.innerHTML = `<i class="ti ti-circle-check" style="color:var(--green)"></i> Successfully downloaded ${members.length} member(s) ✓`;
+            setTimeout(closeDownloadModal, 1500);
+
+        } catch (err) {
+            console.error(err);
+            preview.innerHTML = `<i class="ti ti-alert-circle" style="color:var(--red)"></i> ${err.message}`;
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = original;
         }
-        
-        if (trendChart) trendChart.destroy();
-        const ctx = document.getElementById('trendChart').getContext('2d');
-        trendChart = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: last30Days,
-                datasets: [
-                    { label: 'Present', data: presentData, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.08)', tension: 0.35, fill: true, pointRadius: 2, pointBackgroundColor: '#10b981' },
-                    { label: 'Late',    data: lateData,    borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.08)', tension: 0.35, fill: true, pointRadius: 2, pointBackgroundColor: '#f59e0b' }
-                ]
-            },
-            options: {
-                responsive: true, 
-                maintainAspectRatio: true,
-                plugins: { 
-                    legend: { position: 'top', labels: { usePointStyle: true, font: { size: 11 } } } 
-                },
-                scales: { 
-                    x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10, maxRotation: 45, minRotation: 45 } } }, 
-                    y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { font: { size: 10 }, stepSize: 1 }, beginAtZero: true } 
+    }
+
+    /* ---------- Column labels ---------- */
+          const COL_LABELS = {
+        member_id: 'System ID',
+        actual_reg_number: 'Actual Reg No.',
+        name: 'Full Name',
+        voice_part: 'Voice Part',
+        department: 'Department',
+        email: 'System Email',
+        actual_email: 'Actual Email',
+        contact: 'Phone',
+        mpesa_number: 'M-Pesa Number',
+        mpesa_name: 'M-Pesa Name',
+        registration: 'Sign-up Status'
+    };
+
+    function cellValue(m, c) {
+        if (c === 'registration') return m._registered ? 'Registered' : 'Not registered';
+        return m[c] ?? '';
+    }
+
+    /* ---------- CSV ---------- */
+    function exportCSV(members, cols, scopeLabel) {
+        const header = cols.map(c => COL_LABELS[c] || c);
+        const rows = members.map(m => cols.map(c => cellValue(m, c)));
+        const esc = v => `"${String(v).replace(/"/g, '""')}"`;
+        const csv = [header, ...rows].map(r => r.map(esc).join(',')).join('\r\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+        triggerDownload(blob, filename('csv', scopeLabel));
+    }
+
+    /* ---------- PDF helpers ---------- */
+    function pdfHeader(doc, scopeLabel, total) {
+        const pageW = doc.internal.pageSize.getWidth();
+        doc.setFillColor(79, 70, 229);
+        doc.rect(0, 0, pageW, 24, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16); doc.setFont(undefined, 'bold');
+        doc.text('UoEM Staff Choir — Member List', 14, 15);
+        doc.setTextColor(15, 23, 42); doc.setFont(undefined, 'normal');
+        doc.setFontSize(10);
+        doc.text(`Scope: ${scopeLabel}`, 14, 32);
+        doc.text(`Total: ${total} member${total === 1 ? '' : 's'}`, 14, 38);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 44);
+        doc.setDrawColor(226, 232, 240);
+        doc.line(14, 48, pageW - 14, 48);
+        return 54;
+    }
+
+    function pdfFooter(doc) {
+        const total = doc.internal.getNumberOfPages();
+        const h = doc.internal.pageSize.getHeight();
+        for (let i = 1; i <= total; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8); doc.setTextColor(148, 163, 184);
+            doc.text(`UoEM Staff Choir  ·  Page ${i} of ${total}  ·  Generated ${new Date().toLocaleDateString()}`, 14, h - 8);
+        }
+    }
+
+    function exportPDFFormatted(members, cols, scopeLabel) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        let y = pdfHeader(doc, scopeLabel, members.length);
+
+        const head = [cols.map(c => COL_LABELS[c] || c)];
+        const body = members.map(m => cols.map(c => cellValue(m, c) || '—'));
+
+        doc.autoTable({
+            startY: y, head, body, theme: 'striped',
+            styles: { fontSize: 9, cellPadding: 2.5, textColor: [30, 41, 59] },
+            headStyles: { fillColor: [79, 70, 229], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 9 },
+            alternateRowStyles: { fillColor: [248, 250, 252] },
+            margin: { left: 14, right: 14 },
+            tableLineColor: [226, 232, 240], tableLineWidth: 0.1,
+            didParseCell: (data) => {
+                if (data.section === 'body' && cols[data.column.index] === 'registration') {
+                    const v = String(data.cell.raw).toLowerCase();
+                    if (v === 'registered') data.cell.styles.textColor = [16, 185, 129];
+                    else if (v === 'not registered') data.cell.styles.textColor = [239, 68, 68];
                 }
             }
         });
-        
-        await loadPenalties(member.member_id);
+
+        pdfFooter(doc);
+        doc.save(filename('pdf', scopeLabel));
     }
 
-    async function loadPenalties(memberId) {
-    const { data: penalties, error } = await supabaseClient
-        .from('penalties')
-        .select('*')
-        .eq('member_id', memberId)
-        .order('date', { ascending: false });
-    
-    if (error) {
-        console.warn('Error loading penalties:', error);
-        document.getElementById('penaltiesList').innerHTML = 
-            '<div class="empty-state"><i class="ti ti-alert-circle"></i> Error loading penalties</div>';
-        return;
-    }
-        
-    let pendingTotal = 0;
-    let paidTotal = 0;
-    let customCount = 0;
+            function exportPDFSimple(members, cols, scopeLabel) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+        let y = pdfHeader(doc, scopeLabel, members.length);
 
-    penalties?.forEach(p => {
-        if (p.status === 'pending') {
-            pendingTotal += Number(p.amount) || 0;
-        } else if (p.status === 'paid') {
-            paidTotal += Number(p.amount) || 0;
-        }
-        if (p.is_custom || p.penalty_type === 'custom') customCount++;
-    });
-    
-    document.getElementById('penaltySummary').innerHTML = `
-        <span><strong>💰 Total:</strong> KSh ${(pendingTotal + paidTotal).toFixed(2)}</span>
-        <span><strong>⏳ Pending:</strong> KSh ${pendingTotal.toFixed(2)}</span>
-        <span><strong>✅ Paid:</strong> KSh ${paidTotal.toFixed(2)}</span>
-        <span style="color:var(--amber);"><strong>📌 Custom:</strong> ${customCount}</span>
-    `;
-    
-    if (!penalties?.length) { 
-        document.getElementById('penaltiesList').innerHTML = 
-            '<div class="empty-state"><i class="ti ti-mood-happy"></i> No penalties recorded! Keep up the good attendance!</div>'; 
-        return; 
-    }
-    
-    document.getElementById('penaltiesList').innerHTML = penalties.map(p => {
-        const isCustom = p.is_custom || p.penalty_type === 'custom';
-        const isPending = p.status === 'pending';
-        const amount = Number(p.amount) || 0;
-        
-        const typeIcon = isCustom ? '📌' : (p.penalty_type === 'late' ? '⏰' : '❌');
-        const typeLabel = isCustom ? 'Custom' : (p.penalty_type === 'late' ? 'Late' : 'Absent');
-        const reasonText = p.custom_reason || p.reason || '';
-        
-        return `
-            <div class="penalty-item">
-                <div>
-                    <div style="font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                        ${typeIcon} ${typeLabel}
-                        ${isCustom ? '<span class="pill pill-amber" style="font-size:9px;padding:1px 8px;">Custom</span>' : ''}
-                    </div>
-                    <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;">
-                        ${p.date} · ${p.session || 'Custom'}
-                        ${reasonText ? ` · 📝 ${escapeHtml(reasonText)}` : ''}
-                    </div>
-                </div>
-                <div style="text-align:right;">
-                    <div class="penalty-amount" style="color:${isPending ? 'var(--red)' : 'var(--green)'};">
-                        KSh ${amount.toFixed(2)}
-                    </div>
-                    <span class="penalty-status-badge ${isPending ? 'status-pending' : 'status-paid'}">
-                        ${p.status.toUpperCase()}
-                    </span>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
+        doc.setFontSize(10); doc.setTextColor(30, 41, 59);
 
-   // ── CUSTOM PENALTY FUNCTIONS ──
+        members.forEach((m, i) => {
+            if (y > 280) { doc.addPage(); y = 20; }
+            const line = [];
+            if (cols.includes('name')) line.push(m.name || '—');
+            if (cols.includes('member_id')) line.push(`System ID: ${m.member_id || '—'}`);
+            if (cols.includes('actual_reg_number')) line.push(`Reg No: ${m.actual_reg_number || '—'}`);
+            if (cols.includes('voice_part')) line.push(m.voice_part || '—');
+            if (cols.includes('department')) line.push(m.department || '—');
 
-let selectedMemberForPenalty = null;
+            doc.setFont(undefined, 'bold');
+            doc.text(`${i + 1}.`, 14, y);
+            doc.setFont(undefined, 'normal');
+            doc.text(line.join('  ·  '), 22, y);
+            y += 6;
 
-function showAddCustomPenalty() {
-    if (!selectedMember) {
-        alert('Please select a member first from the list on the left.');
-        return;
-    }
-    
-    selectedMemberForPenalty = selectedMember;
-    
-    document.getElementById('penaltyMemberName').textContent = selectedMember.name;
-    document.getElementById('customPenaltyDate').value = new Date().toISOString().split('T')[0];
-    document.getElementById('customPenaltyAmount').value = '';
-    document.getElementById('customPenaltyReason').value = '';
-    document.getElementById('customPenaltyType').value = 'phone';
-    document.getElementById('customReasonGroup').style.display = 'none';
-    document.getElementById('customPenaltyReason').removeAttribute('required');
-    
-    document.getElementById('customPenaltyModal').classList.add('open');
-}
-
-function closeCustomPenaltyModal() {
-    document.getElementById('customPenaltyModal').classList.remove('open');
-    document.getElementById('customPenaltyReason').removeAttribute('required');
-    document.getElementById('customReasonGroup').style.display = 'none';
-}
-
-document.getElementById('customPenaltyType').addEventListener('change', function() {
-    const reasonGroup = document.getElementById('customReasonGroup');
-    const reasonInput = document.getElementById('customPenaltyReason');
-    
-    if (this.value === 'other') {
-        reasonGroup.style.display = 'block';
-        reasonInput.setAttribute('required', 'required');
-    } else {
-        reasonGroup.style.display = 'none';
-        reasonInput.removeAttribute('required');
-        reasonInput.value = '';
-    }
-});
-async function submitCustomPenalty() {
-    const memberForPenalty = selectedMemberForPenalty;
-    
-    if (!memberForPenalty) {
-        alert('No member selected. Please select a member first.');
-        return;
-    }
-    
-    const penaltyType = document.getElementById('customPenaltyType').value;
-    const customReason = document.getElementById('customPenaltyReason').value.trim();
-    const date = document.getElementById('customPenaltyDate').value;
-    const amount = parseInt(document.getElementById('customPenaltyAmount').value);
-    
-    if (penaltyType === 'other' && !customReason) {
-        alert('Please enter a custom reason for the penalty.');
-        document.getElementById('customPenaltyReason').focus();
-        return;
-    }
-    
-    const typeLabels = {
-        'phone': 'Using phone during practice',
-        'disruptive': 'Disruptive behavior during practice',
-        'uniform': 'Incorrect uniform',
-        'tardy': 'Excessive tardiness',
-        'unprepared': 'Unprepared for practice',
-        'other': customReason || 'Custom penalty'
-    };
-    const reason = penaltyType === 'other' ? customReason : typeLabels[penaltyType];
-    
-    if (!date) {
-        alert('Please select a date.');
-        document.getElementById('customPenaltyDate').focus();
-        return;
-    }
-    if (!amount || amount <= 0) {
-        alert('Please enter a valid amount (KSh).');
-        document.getElementById('customPenaltyAmount').focus();
-        return;
-    }
-    
-    const submitBtn = document.querySelector('#customPenaltyModal .btn-amber');
-    const originalText = submitBtn.innerHTML;
-    submitBtn.innerHTML = '<i class="ti ti-loader"></i> Adding...';
-    submitBtn.disabled = true;
-    
-    try {
-        const memberId = memberForPenalty.member_id;
-        
-        // ✅ FIX: Use unique session to avoid constraint violation
-        const uniqueSession = `Custom_${Date.now()}`;
-        
-        const { error: insertError } = await supabaseClient
-            .from('penalties')
-            .insert({
-                member_id: memberId,
-                date: date,
-                session: uniqueSession,
-                penalty_type: 'custom',
-                amount: amount,
-                status: 'pending',
-                reason: reason,
-                is_custom: true,
-                custom_reason: reason,
-                created_at: new Date().toISOString()
-            });
-        
-        if (insertError) {
-            // If still fails, try with an even more unique identifier
-            if (insertError.code === '23505') { // Unique violation
-                const fallbackSession = `Custom_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-                const { error: retryError } = await supabaseClient
-                    .from('penalties')
-                    .insert({
-                        member_id: memberId,
-                        date: date,
-                        session: fallbackSession,
-                        penalty_type: 'custom',
-                        amount: amount,
-                        status: 'pending',
-                        reason: reason,
-                        is_custom: true,
-                        custom_reason: reason,
-                        created_at: new Date().toISOString()
-                    });
-                if (retryError) throw retryError;
-            } else {
-                throw insertError;
+            const line2 = [];
+            if (cols.includes('email') && m.email) line2.push(`✉ System: ${m.email}`);
+            if (cols.includes('actual_email') && m.actual_email) line2.push(`✉ Actual: ${m.actual_email}`);
+            if (cols.includes('contact') && m.contact) line2.push(`☎ ${m.contact}`);
+            if (cols.includes('mpesa_number') && m.mpesa_number) line2.push(`📱 MPesa: ${m.mpesa_number}`);
+            if (cols.includes('registration')) line2.push(m._registered ? '✓ Registered' : '✗ Not registered');
+            
+            if (line2.length) {
+                doc.setTextColor(100, 116, 139); doc.setFontSize(9);
+                doc.text(line2.join('   '), 22, y);
+                doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+                y += 5;
             }
-        }
-        
-        alert(`✅ Custom penalty added for ${memberForPenalty.name}!\n\nReason: ${reason}\nAmount: KSh ${amount}`);
-        
-        closeCustomPenaltyModal();
-        await loadPenalties(memberId);
-        
-    } catch (error) {
-        console.error('Penalty error:', error);
-        alert('❌ Error adding penalty: ' + error.message);
-    } finally {
-        submitBtn.innerHTML = originalText;
-        submitBtn.disabled = false;
-    }
-}
-
-    document.getElementById('customPenaltyModal').addEventListener('click', function(e) {
-        if (e.target === this) closeCustomPenaltyModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') {
-            if (document.getElementById('customPenaltyModal').classList.contains('open')) {
-                closeCustomPenaltyModal();
+            
+            const line3 = [];
+            if (cols.includes('mpesa_name') && m.mpesa_name) line3.push(`👤 MPesa Name: ${m.mpesa_name}`);
+            if (line3.length) {
+                doc.setTextColor(100, 116, 139); doc.setFontSize(9);
+                doc.text(line3.join('   '), 22, y);
+                doc.setFontSize(10); doc.setTextColor(30, 41, 59);
+                y += 5;
             }
-        }
-    });
+            y += 2;
+        });
 
-    document.getElementById('searchInput').addEventListener('input', searchMembers);
-
-    async function init() {
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (!session) { 
-            window.location.href = '../login.html'; 
-            return; 
-        }
-        await loadUserInfo();
-        await loadMembersList();
+        pdfFooter(doc);
+        doc.save(filename('pdf-list', scopeLabel));
     }
-    
+    /* ---------- Utils ---------- */
+    function filename(ext, scopeLabel) {
+        const d = new Date().toISOString().slice(0, 10);
+        const safe = scopeLabel.replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+        return `staff-choir-members-${safe}-${d}.${ext}`;
+    }
+    function triggerDownload(blob, name) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+    }
+
+    // Start
     init();
-    window.doLogout = doLogout;
-    window.selectMember = selectMember;
-    window.toggleSidebar = toggleSidebar;
-    window.closeSidebar = closeSidebar;
-    window.showAddCustomPenalty = showAddCustomPenalty;
-    window.closeCustomPenaltyModal = closeCustomPenaltyModal;
-    window.submitCustomPenalty = submitCustomPenalty;
 </script>
 </body>
 </html>

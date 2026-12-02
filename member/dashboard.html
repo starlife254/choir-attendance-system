@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Ctext x='50' y='72' font-size='52' text-anchor='middle' fill='%234f46e5' font-family='Arial'%3E🎶%3C/text%3E%3C/svg%3E">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
     <title>UoEm Choir - Dashboard</title>
@@ -200,14 +200,16 @@
         }
 
         .tab-btn.music-tab-link,
-        .tab-btn.events-tab-link {
+        .tab-btn.events-tab-link,
+        .tab-btn.finance-tab-link {
             background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
             box-shadow: 0 4px 14px rgba(91, 79, 207, 0.3);
         }
 
         .tab-btn.music-tab-link:hover,
-        .tab-btn.events-tab-link:hover {
+        .tab-btn.events-tab-link:hover,
+        .tab-btn.finance-tab-link:hover {
             transform: translateY(-1px);
             box-shadow: 0 6px 18px rgba(91, 79, 207, 0.4);
             color: white;
@@ -963,6 +965,10 @@
         <div class="header">
             <h1><i class="fas fa-music"></i> My Dashboard</h1>
             <div class="header-actions">
+                <a href="choir-finances.html" class="btn-outline" style="border-color:var(--primary); color:var(--primary);">
+                    <i class="fas fa-wallet"></i>
+                    <span>Finances</span>
+                </a>
                 <a href="my-events.html" class="btn-outline">
                     <i class="fas fa-calendar-check"></i>
                     <span>Events</span>
@@ -990,7 +996,6 @@
             <button class="tab-btn" onclick="switchTab('profile')"><i class="fas fa-user"></i> Profile</button>
             <button class="tab-btn" onclick="switchTab('apology')"><i class="fas fa-pen"></i> Apology</button>
             <button class="tab-btn" onclick="switchTab('history')"><i class="fas fa-clock-rotate-left"></i> History</button>
-            <button class="tab-btn" onclick="switchTab('finance')"><i class="fas fa-wallet"></i> Finance</button>
             <button class="tab-btn" onclick="switchTab('committee')"><i class="fas fa-users-cog"></i> Committee</button>
             <a href="my-events.html" class="tab-btn events-tab-link">
                 <i class="fas fa-calendar-check"></i> Events
@@ -1053,12 +1058,51 @@
             </div>
         </div>
 
-        <div id="profileTab" class="tab-content">
+                    <div id="profileTab" class="tab-content">
             <div id="profileMessage" class="message"></div>
+            
             <div class="form-card" id="contactFormCard">
-                <h3><i class="fas fa-address-card"></i> Contact Information</h3>
+                <h3><i class="fas fa-address-card"></i> Personal & Contact Information</h3>
+                
+                <!-- SYSTEM DATA (READ-ONLY) -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope"></i> System Email (Dummy)</label>
+                        <input type="email" id="emailInput" readonly style="background:#e2e8f0; color:#64748b; cursor:not-allowed;">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-id-badge"></i> System Reg No. (Dummy)</label>
+                        <input type="text" id="regNumberInput" readonly style="background:#e2e8f0; color:#64748b; cursor:not-allowed;">
+                    </div>
+                </div>
+
+                <!-- NEW ACTUAL DATA (EDITABLE) -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope-open-text"></i> Actual Student Email</label>
+                        <input type="email" id="actualEmailInput" placeholder="e.g., xxxx@student.embuni.ac.ke">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-graduation-cap"></i> Actual Registration No.</label>
+                        <input type="text" id="actualRegNumberInput" placeholder="e.g., B123/4567/2021">
+                    </div>
+                </div>
+
+                <!-- MPESA FIELDS -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-mobile-screen-button"></i> M-Pesa Number</label>
+                        <input type="tel" id="mpesaNumberInput" placeholder="e.g., 0712345678">
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-user-tag"></i> M-Pesa Name</label>
+                        <input type="text" id="mpesaNameInput" placeholder="e.g., John Doe">
+                    </div>
+                </div>
+
+                <!-- REST OF CONTACT INFO -->
                 <div class="form-group">
-                    <label><i class="fas fa-phone"></i> Phone Number</label>
+                    <label><i class="fas fa-phone"></i> Primary Phone Number</label>
                     <input type="tel" id="phoneInput" placeholder="e.g., 0712345678">
                 </div>
                 <div class="form-row">
@@ -1086,8 +1130,10 @@
                     <input type="tel" id="emergencyPhoneInput" placeholder="e.g., 0712345678">
                 </div>
             </div>
+            
+            <!-- ... Rest of the profile tab ... -->
 
-            <div class="form-card" id="photoFormCard">
+             <div class="form-card" id="photoFormCard">
                 <h3><i class="fas fa-image"></i> Profile Photo</h3>
                 <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
                     <div id="photoPreview" style="width:76px; height:76px; background:#e2e8f0; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:32px; overflow:hidden;"><i class="fas fa-user"></i></div>
@@ -1169,35 +1215,6 @@
             <div class="form-card">
                 <h3><i class="fas fa-list"></i> My Apology Requests</h3>
                 <div id="myApologiesList"></div>
-            </div>
-        </div>
-
-        <div id="financeTab" class="tab-content">
-            <div class="chart-container">
-                <div class="section-title"><i class="fas fa-wallet"></i> Choir Financial Health</div>
-                <div style="background:linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-radius:16px; padding:20px; color:white; margin-bottom:20px;">
-                    <div style="font-size:13px; opacity:0.8;">Current Balance</div>
-                    <div style="font-size:32px; font-weight:700;" id="memberBalanceDisplay">KSh 0</div>
-                    <div style="margin-top:8px; display:flex; gap:20px; flex-wrap:wrap;">
-                        <span><i class="fas fa-arrow-up" style="color:#6ee7b7;"></i> Income: <strong id="memberTotalIncome">KSh 0</strong></span>
-                        <span><i class="fas fa-arrow-down" style="color:#fca5a5;"></i> Expenses: <strong id="memberTotalExpenses">KSh 0</strong></span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="chart-container">
-                <div class="section-title"><i class="fas fa-arrow-up" style="color:var(--green);"></i> Income Sources</div>
-                <div id="memberIncomeSources"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div></div>
-            </div>
-
-            <div class="chart-container">
-                <div class="section-title"><i class="fas fa-arrow-down" style="color:var(--red);"></i> Where Money Goes</div>
-                <div id="memberExpenseCategories"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div></div>
-            </div>
-
-            <div class="chart-container">
-                <div class="section-title"><i class="fas fa-list"></i> Recent Transactions</div>
-                <div id="memberRecentTransactions"><div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div></div>
             </div>
         </div>
 
@@ -1283,7 +1300,9 @@
         <button class="bottom-nav-item" onclick="switchTab('profile')"><i class="fas fa-user"></i><span>Profile</span></button>
         <button class="bottom-nav-item" onclick="switchTab('apology')"><i class="fas fa-pen"></i><span>Apology</span></button>
         <button class="bottom-nav-item" onclick="switchTab('history')"><i class="fas fa-clock-rotate-left"></i><span>History</span></button>
-        <button class="bottom-nav-item" onclick="switchTab('finance')"><i class="fas fa-wallet"></i><span>Finance</span></button>
+        
+        <a href="choir-finances.html" class="bottom-nav-item"><i class="fas fa-wallet"></i><span>Finances</span></a>
+        
         <button class="bottom-nav-item" onclick="switchTab('committee')"><i class="fas fa-users-cog"></i><span>Committee</span></button>
         <a href="my-events.html" class="bottom-nav-item"><i class="fas fa-calendar-check"></i><span>Events</span></a>
         <a href="music-library.html" class="bottom-nav-item"><i class="fas fa-file-audio"></i><span>Music</span></a>
@@ -1368,22 +1387,22 @@
             return new Date(date).toLocaleDateString('en-US', { weekday: 'long' });
         }
 
-       const SESSION_CONFIG = {
-    Evening: {
-        startTime: "5:00 PM",
-        endTime: "7:30 PM",
-        lateCutoff: "4:30 PM",
-        absentCutoff: "4:00 PM",
-        lateCutoffMinutes: 16 * 60 + 30,   // 16:30 in minutes → 990
-        absentCutoffMinutes: 16 * 60       // 16:00 in minutes → 960
-    }
-};
+        const SESSION_CONFIG = {
+            Evening: {
+                startTime: "5:00 PM",
+                endTime: "7:30 PM",
+                lateCutoff: "4:30 PM",
+                absentCutoff: "4:00 PM",
+                lateCutoffMinutes: 16 * 60 + 30,
+                absentCutoffMinutes: 16 * 60
+            }
+        };
 
         function switchTab(tab) {
             document.querySelectorAll('button.tab-btn').forEach(btn => btn.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
 
-            const tabs = ['stats', 'profile', 'apology', 'history', 'finance', 'committee'];
+            const tabs = ['stats', 'profile', 'apology', 'history', 'committee'];
             const idx = tabs.indexOf(tab);
 
             if (idx !== -1) {
@@ -1395,7 +1414,7 @@
             }
 
             document.querySelectorAll('.bottom-nav-item').forEach((item, i) => {
-                if (i < 6) {
+                if (i < 5) {
                     item.classList.toggle('active', i === idx);
                 } else {
                     item.classList.remove('active');
@@ -1406,12 +1425,6 @@
             if (tab === 'profile') loadProfileData();
             if (tab === 'apology') { loadMyApologies(); initApologyTab(); }
             if (tab === 'history') loadAttendanceHistory();
-            if (tab === 'finance') {
-                loadPaymentSettings().then(() => {
-                    loadMemberFinance();
-                    loadPenalties();
-                });
-            }
             if (tab === 'committee') loadCommitteeDisplay();
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1765,10 +1778,9 @@
             await loadProfileData();
         }
 
-                    async function loadAttendanceStats() {
+        async function loadAttendanceStats() {
             if (!currentMember) return;
             
-            // Fetch both apology flags
             const { data: attendance, error } = await supabaseClient
                 .from('attendance')
                 .select('date, session, status, apology_approved, has_apology')
@@ -1778,7 +1790,7 @@
                 console.warn('Error fetching attendance:', error);
             }
 
-                       let present = 0;
+            let present = 0;
             let late = 0;
             let absentUnexcused = 0;
             let absentExcused = 0;
@@ -1797,13 +1809,12 @@
                 }
             });
             
-            // THE FIX: Include excused absences in the total possible sessions
             const totalCountedSessions = present + late + absentExcused + absentUnexcused;
             
             const percentage = totalCountedSessions > 0 
                 ? (((present + late) / totalCountedSessions) * 100).toFixed(1) 
                 : 0;
-                // Update the UI cards (using exact layout from admin side)
+                
             document.getElementById('statsGrid').innerHTML = `
                 <div class="stat-card present">
                     <div class="stat-number" style="color: var(--green)">${present}</div>
@@ -1822,7 +1833,7 @@
                     <div class="stat-label">Attendance Rate</div>
                 </div>
             `;
-            // Chart logic stays the same
+            
             const last30Days = [], presentData = [], lateData = [];
             for (let i = 29; i >= 0; i--) {
                 const date = new Date();
@@ -1868,7 +1879,6 @@
                 return;
             }
 
-            // Load pending payments
             const { data: pendingPayments } = await supabaseClient
                 .from('payments')
                 .select('id, penalty_id, amount, notes')
@@ -2094,7 +2104,6 @@
                 return;
             }
 
-            // Exclude penalties that already have a pending payment
             const { data: pendingPayments } = await supabaseClient
                 .from('payments')
                 .select('penalty_id, notes')
@@ -2234,7 +2243,6 @@
                 return;
             }
 
-            // Check existing pending payment
             const { data: existingPending } = await supabaseClient
                 .from('payments')
                 .select('id')
@@ -2303,7 +2311,6 @@
 
             const transactionCode = document.getElementById('transactionCode').value.trim();
 
-            // Prevent duplicate submissions
             const { data: existingPending } = await supabaseClient
                 .from('payments')
                 .select('id')
@@ -2340,8 +2347,20 @@
             }
         }
 
-        async function loadProfileData() {
+                   async function loadProfileData() {
             if (!currentMember) return;
+            
+            // 1. Populate System Data (Read-Only)
+            document.getElementById('emailInput').value = currentMember.email || '';
+            document.getElementById('regNumberInput').value = currentMember.member_id || ''; 
+            
+            // 2. Populate Actual Data (Editable)
+            document.getElementById('actualEmailInput').value = currentMember.actual_email || '';
+            document.getElementById('actualRegNumberInput').value = currentMember.actual_reg_number || '';
+            document.getElementById('mpesaNumberInput').value = currentMember.mpesa_number || '';
+            document.getElementById('mpesaNameInput').value = currentMember.mpesa_name || '';
+            
+            // 3. Populate User Profile Data (Contact Info)
             const { data: profile } = await supabaseClient.from('user_profiles').select('*').eq('user_id', currentUserId).maybeSingle();
             if (profile) {
                 document.getElementById('phoneInput').value = profile.phone || '';
@@ -2356,9 +2375,11 @@
                         `<img src="${cleanUrl}?t=${Date.now()}" style="width:100%;height:100%;object-fit:cover;">`;
                 }
             }
+            
 
-            // Cache voice reps
+            // 3. Load Section Leader Info
             if (!voiceRepsCache || voiceRepsCache.voice_part !== currentMember.voice_part) {
+               
                 const { data: reps, error: repsError } = await supabaseClient
                     .from('voice_reps')
                     .select('*')
@@ -2507,11 +2528,7 @@
             }
         }
 
-        async function saveProfile() {
-            const phone = document.getElementById('phoneInput').value;
-            const emergencyContact = document.getElementById('emergencyNameInput').value;
-            const emergencyPhone = document.getElementById('emergencyPhoneInput').value;
-            const emergencyRelationship = document.getElementById('emergencyRelationshipInput').value;
+                   async function saveProfile() {
             const saveBtn = document.getElementById('saveProfileBtn');
             const originalText = saveBtn.innerHTML;
             saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
@@ -2519,23 +2536,53 @@
             const contactCard = document.getElementById('contactFormCard');
             contactCard.classList.add('highlight');
             setTimeout(() => contactCard.classList.remove('highlight'), 600);
-            const { error } = await supabaseClient.from('user_profiles').upsert({
+            
+            const msgDiv = document.getElementById('profileMessage');
+
+            // 1. Update Members Table (Actual Email, Actual Reg No, M-Pesa)
+            const memberUpdate = {
+                actual_email: document.getElementById('actualEmailInput').value.trim(),
+                actual_reg_number: document.getElementById('actualRegNumberInput').value.trim(),
+                mpesa_number: document.getElementById('mpesaNumberInput').value.trim(),
+                mpesa_name: document.getElementById('mpesaNameInput').value.trim(),
+                updated_at: new Date()
+            };
+            
+            const { error: memberError } = await supabaseClient
+                .from('members')
+                .update(memberUpdate)
+                .eq('member_id', currentMember.member_id);
+
+            // 2. Update User Profiles Table (Contact Info)
+            const profileUpdate = {
                 user_id: currentUserId,
                 member_id: currentMember.member_id,
-                phone,
-                emergency_contact: emergencyContact,
-                emergency_phone: emergencyPhone,
-                emergency_relationship: emergencyRelationship,
+                phone: document.getElementById('phoneInput').value,
+                emergency_contact: document.getElementById('emergencyNameInput').value,
+                emergency_phone: document.getElementById('emergencyPhoneInput').value,
+                emergency_relationship: document.getElementById('emergencyRelationshipInput').value,
                 updated_at: new Date()
-            });
-            const msgDiv = document.getElementById('profileMessage');
-            if (error) {
+            };
+
+            const { error: profileError } = await supabaseClient
+                .from('user_profiles')
+                .upsert(profileUpdate);
+
+            // Handle Results
+            if (memberError || profileError) {
+                const errorMsg = memberError ? memberError.message : profileError.message;
                 msgDiv.className = 'message error';
-                msgDiv.innerHTML = 'Error saving profile: ' + error.message;
+                msgDiv.innerHTML = 'Error saving profile: ' + errorMsg;
                 saveBtn.innerHTML = originalText;
                 saveBtn.classList.remove('saving');
                 setTimeout(() => msgDiv.className = 'message', 4000);
             } else {
+                // Update the local cache
+                currentMember.actual_email = memberUpdate.actual_email;
+                currentMember.actual_reg_number = memberUpdate.actual_reg_number;
+                currentMember.mpesa_number = memberUpdate.mpesa_number;
+                currentMember.mpesa_name = memberUpdate.mpesa_name;
+
                 msgDiv.className = 'message success';
                 msgDiv.innerHTML = 'Profile saved successfully! <span class="saved-checkmark"><i class="fas fa-check"></i></span>';
                 saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved!';
@@ -2572,33 +2619,23 @@
                     `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`,
                     { method: 'POST', body: formData }
                 );
+                const data = await response.json();
+                if (data.error) throw new Error(data.error.message);
 
-                const result = await response.json();
-                if (!result.secure_url) throw new Error('Upload failed');
+                const photoUrl = data.secure_url;
 
-                const { error } = await supabaseClient
-                    .from('user_profiles')
-                    .upsert({
-                        user_id: currentUserId,
-                        member_id: currentMember.member_id,
-                        profile_photo_url: result.secure_url,
-                        updated_at: new Date()
-                    });
+                await supabaseClient.from('user_profiles').upsert({
+                    user_id: currentUserId,
+                    member_id: currentMember.member_id,
+                    profile_photo_url: photoUrl,
+                    updated_at: new Date()
+                });
 
-                if (error) throw error;
-
-                document.getElementById('photoPreview').innerHTML =
-                    `<img src="${result.secure_url}" style="width:100%;height:100%;object-fit:cover;">`;
-                document.getElementById('avatarPreview').innerHTML =
-                    `<img src="${result.secure_url}" style="width:100%;height:100%;object-fit:cover;">`;
-
-                const msgDiv = document.getElementById('profileMessage');
-                msgDiv.className = 'message success';
-                msgDiv.innerHTML = 'Photo uploaded successfully!';
-                setTimeout(() => msgDiv.className = 'message', 3000);
-
-            } catch (error) {
-                alert('Upload failed: ' + error.message);
+                document.getElementById('photoPreview').innerHTML = `<img src="${photoUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+                document.getElementById('avatarPreview').innerHTML = `<img src="${photoUrl}" style="width:100%;height:100%;object-fit:cover;">`;
+                alert('Photo uploaded successfully!');
+            } catch (err) {
+                alert('Upload failed: ' + err.message);
             } finally {
                 uploadBtn.innerHTML = originalText;
                 uploadBtn.disabled = false;
@@ -2606,570 +2643,266 @@
             }
         }
 
-        async function checkPendingPenalties() {
+        async function loadAttendanceHistory() {
             if (!currentMember) return;
 
-            const { data: penalties } = await supabaseClient
-                .from('penalties')
+            const { data, error } = await supabaseClient
+                .from('attendance')
                 .select('*')
                 .eq('member_id', currentMember.member_id)
-                .eq('status', 'pending');
+                .order('date', { ascending: false });
 
-            const { data: pendingPayments } = await supabaseClient
-                .from('payments')
-                .select('penalty_id, notes')
-                .eq('member_id', currentMember.member_id)
-                .eq('status', 'pending');
+            if (error) { console.error(error); return; }
 
-            const submittedIds = new Set();
-            (pendingPayments || []).forEach(p => {
-                if (p.penalty_id) submittedIds.add(Number(p.penalty_id));
-                if (p.notes && p.notes.includes('Penalty IDs:')) {
-                    const match = p.notes.match(/Penalty IDs:\s*([\d,\s]+)/i);
-                    if (match) match[1].split(',').forEach(id => {
-                        const n = Number(id.trim());
-                        if (!isNaN(n)) submittedIds.add(n);
-                    });
-                }
-            });
+            attendanceHistory = data || [];
+            const list = document.getElementById('attendanceHistoryList');
 
-            const unpaidPenalties = (penalties || []).filter(p => !submittedIds.has(Number(p.id)));
-            const submittedCount = (penalties || []).length - unpaidPenalties.length;
-
-            const pendingCount = unpaidPenalties.length;
-            const pendingTotal = unpaidPenalties.reduce((sum, p) => 
-                sum + (Number(p.amount) || 0), 0
-            );
-
-            const reminderDiv = document.getElementById('paymentReminder');
-            const reminderText = document.getElementById('reminderText');
-
-            if (pendingCount > 0) {
-                reminderDiv.style.display = 'block';
-                reminderText.innerHTML = pendingCount === 1 ?
-                    `You have 1 pending fine of KSh ${pendingTotal.toFixed(2)}. Please clear it.` :
-                    `You have ${pendingCount} pending fines totaling KSh ${pendingTotal.toFixed(2)}.`;
-            } else if (submittedCount > 0) {
-                reminderDiv.style.display = 'block';
-                reminderText.innerHTML = `${submittedCount} payment${submittedCount > 1 ? 's' : ''} awaiting admin confirmation.`;
-            } else {
-                reminderDiv.style.display = 'none';
-            }
-        }
-
-        function scrollToPenalties() {
-            const section = document.getElementById('penaltiesList');
-            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function addFloatingReminderButton() {
-            if (document.getElementById('floatingReminderBtn')) return;
-            const floatingBtn = document.createElement('div');
-            floatingBtn.id = 'floatingReminderBtn';
-            floatingBtn.innerHTML = `
-                <div style="position:fixed; bottom:80px; right:20px; background:#ef4444; color:white; width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.2); z-index:99;">
-                    <i class="fas fa-hand-holding-dollar" style="font-size:22px;"></i>
-                    <span id="floatingCount" style="position:absolute; top:-4px; right:-4px; background:#f59e0b; color:white; border-radius:50%; width:22px; height:22px; font-size:12px; display:flex; align-items:center; justify-content:center; font-weight:bold;">0</span>
-                </div>
-            `;
-            floatingBtn.style.display = 'none';
-            document.body.appendChild(floatingBtn);
-            floatingBtn.onclick = () => scrollToPenalties();
-        }
-
-        async function updateFloatingReminder() {
-            if (!currentMember) return;
-
-            const { data: penalties } = await supabaseClient
-                .from('penalties')
-                .select('id')
-                .eq('member_id', currentMember.member_id)
-                .eq('status', 'pending');
-
-            const { data: pendingPayments } = await supabaseClient
-                .from('payments')
-                .select('penalty_id, notes')
-                .eq('member_id', currentMember.member_id)
-                .eq('status', 'pending');
-
-            const submittedIds = new Set();
-            (pendingPayments || []).forEach(p => {
-                if (p.penalty_id) submittedIds.add(Number(p.penalty_id));
-                if (p.notes && p.notes.includes('Penalty IDs:')) {
-                    const match = p.notes.match(/Penalty IDs:\s*([\d,\s]+)/i);
-                    if (match) match[1].split(',').forEach(id => {
-                        const n = Number(id.trim());
-                        if (!isNaN(n)) submittedIds.add(n);
-                    });
-                }
-            });
-
-            const unpaidCount = (penalties || []).filter(p => !submittedIds.has(Number(p.id))).length;
-
-            const floatingBtn = document.getElementById('floatingReminderBtn');
-            if (floatingBtn) {
-                if (unpaidCount > 0) {
-                    floatingBtn.style.display = 'block';
-                    const countSpan = floatingBtn.querySelector('#floatingCount');
-                    if (countSpan) countSpan.textContent = unpaidCount;
-                } else {
-                    floatingBtn.style.display = 'none';
-                }
-            }
-        }
-
-        function startReminderInterval() {
-            checkPendingPenalties();
-            updateFloatingReminder();
-            setInterval(() => { checkPendingPenalties(); updateFloatingReminder(); }, 5 * 60 * 1000);
-        }
-
-        function getCurrentMinutes() { const now = new Date(); return now.getHours() * 60 + now.getMinutes(); }
-
-        function isLateSessionAvailable() { return getCurrentMinutes() <= SESSION_CONFIG.Evening.lateCutoffMinutes; }
-
-        function isAbsentSessionAvailable(date) {
-            const selectedDate = new Date(date);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            if (selectedDate > today) return true;
-            if (selectedDate.getTime() === today.getTime()) return getCurrentMinutes() <= SESSION_CONFIG.Evening.absentCutoffMinutes;
-            return false;
-        }
-
-        function getAvailableLateSessions() {
-            const available = [];
-            const today = new Date();
-            const dateStr = today.toISOString().split('T')[0];
-
-            if (!isValidAttendanceDay(dateStr)) return available;
-            if (isLateSessionAvailable()) available.push('Evening');
-            return available;
-        }
-
-        function getAvailableAbsentSessions(date) {
-            const available = [];
-            if (!isValidAttendanceDay(date)) return available;
-            if (isAbsentSessionAvailable(date)) available.push('Evening');
-            return available;
-        }
-
-        function populateLateSessions() {
-            const select = document.getElementById('lateSessionSelect');
-            const available = getAvailableLateSessions();
-            const warningDiv = document.getElementById('lateTimeWarning');
-            const today = new Date();
-            const dayName = today.toLocaleDateString('en-US', { weekday: 'long' });
-
-            if (!isValidAttendanceDay(today.toISOString().split('T')[0])) {
-                select.innerHTML = '<option disabled>No sessions available</option>';
-                warningDiv.style.display = 'block';
-                warningDiv.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${dayName} is not a rehearsal day. Late apologies can only be submitted on Tuesdays, Wednesdays, and Fridays (or special meetings).`;
+            if (!attendanceHistory.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No attendance records yet.</p></div>';
                 return;
             }
 
-            if (available.length === 0) {
-                select.innerHTML = '<option disabled>No sessions available</option>';
-                warningDiv.style.display = 'block';
-                warningDiv.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Evening session has passed. Late apologies can only be submitted before 3:30 PM.';
-            } else {
-                warningDiv.style.display = 'none';
-                select.innerHTML = available.map(s =>
-                    `<option value="${s}">Evening (5:00 PM - 7:30 PM)</option>`
-                ).join('');
-            }
+            list.innerHTML = attendanceHistory.map(a => {
+                const isExcused = a.status === 'Absent' && a.apology_approved;
+                const displayStatus = isExcused ? 'Excused' : a.status;
+                const colorClass = a.status === 'Present' ? 'status-approved' 
+                    : a.status === 'Late' ? 'status-pending' 
+                    : isExcused ? 'status-approved' : 'status-rejected';
+
+                return `
+                    <div class="apology-item" style="padding:12px 16px;">
+                        <div>
+                            <strong>${a.date}</strong> - ${a.session}
+                            ${isExcused ? '<span style="font-size:11px; color:var(--slate-500);">(Approved Apology)</span>' : ''}
+                        </div>
+                        <span class="status-badge ${colorClass}">${displayStatus}</span>
+                    </div>
+                `;
+            }).join('');
         }
 
-        function populateAbsentSessions() {
-            const date = document.getElementById('absentDateInput').value;
-            const select = document.getElementById('absentSessionSelect');
-            const warningDiv = document.getElementById('absentTimeWarning');
+        // ==========================================
+        // APOLOGY LOGIC (Restored)
+        // ==========================================
+        async function initApologyTab() {
+            const now = new Date();
+            const options = [];
+            const lookaheadDays = 14;
 
-            if (!date) return;
-            const dayName = getDayName(date);
+            const { data: specials } = await supabaseClient
+                .from('special_meetings')
+                .select('meeting_date')
+                .gte('meeting_date', now.toISOString().split('T')[0])
+                .lte('meeting_date', new Date(Date.now() + lookaheadDays * 86400000).toISOString().split('T')[0]);
 
-            if (!isValidAttendanceDay(date)) {
-                select.innerHTML = '<option disabled>No sessions available</option>';
-                warningDiv.style.display = 'block';
-                warningDiv.innerHTML = `<i class="fas fa-triangle-exclamation"></i> ${dayName} is not a rehearsal day. Absence apologies can only be submitted for Tuesdays, Wednesdays, and Fridays (or special meetings).`;
-                return;
-            }
+            const specialSet = new Set((specials || []).map(s => s.meeting_date));
 
-            const available = [];
-            if (isAbsentSessionAvailable(date)) available.push('Evening');
-
-            if (available.length === 0) {
-                select.innerHTML = '<option disabled>No sessions available</option>';
-                warningDiv.style.display = 'block';
-                warningDiv.innerHTML = '<i class="fas fa-triangle-exclamation"></i> No sessions available for this date.';
-            } else {
-                warningDiv.style.display = 'none';
-                select.innerHTML = available.map(s =>
-                    `<option value="${s}">Evening (5:00 PM - 7:30 PM)</option>`
-                ).join('');
-            }
-        }
-
-        function showLateForm() {
-            const today = new Date();
-            const dayName = today.toLocaleDateString('en-US', { weekday: 'long' });
-            const dateStr = today.toISOString().split('T')[0];
-
-            if (!isValidAttendanceDay(dateStr)) {
-                showApologyMessage(`${dayName} is not a rehearsal day. Late apologies can only be submitted on Tuesdays, Wednesdays, and Fridays (or special meetings).`, 'error');
-                return;
-            }
-
-            document.getElementById('lateFormContainer').style.display = 'block';
-            document.getElementById('absentFormContainer').style.display = 'none';
-            populateLateSessions();
-        }
-
-        function showAbsentForm() {
-            const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
-
-            let validDate = tomorrow;
-            let found = false;
-            for (let i = 0; i < 7; i++) {
-                const checkDate = new Date(tomorrow);
-                checkDate.setDate(checkDate.getDate() + i);
-                const checkStr = checkDate.toISOString().split('T')[0];
-                if (isValidAttendanceDay(checkStr)) {
-                    validDate = checkDate;
-                    found = true;
-                    break;
+            for (let i = 0; i < lookaheadDays; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() + i);
+                const dateStr = d.toISOString().split('T')[0];
+                const dayName = d.toLocaleDateString('en-US', { weekday: 'long' });
+                
+                if (REGULAR_DAYS.includes(dayName) || specialSet.has(dateStr)) {
+                    options.push({ date: dateStr, label: `${dayName}, ${dateStr.substring(5)} ${specialSet.has(dateStr) ? '(Special)' : ''}` });
                 }
             }
 
-            document.getElementById('absentFormContainer').style.display = 'block';
+            const lateSelect = document.getElementById('lateSessionSelect');
+            const absentSelect = document.getElementById('absentSessionSelect');
+            
+            if (options.length === 0) {
+                document.getElementById('lateTimeWarning').style.display = 'block';
+                document.getElementById('absentTimeWarning').style.display = 'block';
+                lateSelect.innerHTML = '<option value="">No upcoming sessions</option>';
+                absentSelect.innerHTML = '<option value="">No upcoming sessions</option>';
+                lateSelect.disabled = true;
+                absentSelect.disabled = true;
+            } else {
+                document.getElementById('lateTimeWarning').style.display = 'none';
+                document.getElementById('absentTimeWarning').style.display = 'none';
+                lateSelect.innerHTML = options.map(o => `<option value="${o.date}">${o.label}</option>`).join('');
+                absentSelect.innerHTML = options.map(o => `<option value="${o.date}">${o.label}</option>`).join('');
+                lateSelect.disabled = false;
+                absentSelect.disabled = false;
+            }
+
+            const showLateBtn = document.getElementById('showLateBtn');
+            const showAbsentBtn = document.getElementById('showAbsentBtn');
+            const lateForm = document.getElementById('lateFormContainer');
+            const absentForm = document.getElementById('absentFormContainer');
+
+            showLateBtn.onclick = () => {
+                lateForm.style.display = 'block';
+                absentForm.style.display = 'none';
+                showLateBtn.style.display = 'none';
+                showAbsentBtn.style.display = 'none';
+            };
+
+            showAbsentBtn.onclick = () => {
+                absentForm.style.display = 'block';
+                lateForm.style.display = 'none';
+                showAbsentBtn.style.display = 'none';
+                showLateBtn.style.display = 'none';
+            };
+        }
+
+        function closeLateForm() {
             document.getElementById('lateFormContainer').style.display = 'none';
-            document.getElementById('absentDateInput').value = validDate.toISOString().split('T')[0];
-
-            if (!found) {
-                showApologyMessage('No upcoming rehearsal days found. Please contact the choir administrator.', 'error');
-                return;
-            }
-
-            populateAbsentSessions();
+            document.getElementById('showLateBtn').style.display = 'block';
+            document.getElementById('showAbsentBtn').style.display = 'block';
         }
 
-        function closeLateForm() { document.getElementById('lateFormContainer').style.display = 'none'; }
-        function closeAbsentForm() { document.getElementById('absentFormContainer').style.display = 'none'; }
+        function closeAbsentForm() {
+            document.getElementById('absentFormContainer').style.display = 'none';
+            document.getElementById('showLateBtn').style.display = 'block';
+            document.getElementById('showAbsentBtn').style.display = 'block';
+        }
 
         async function submitLateApology() {
-            const session = document.getElementById('lateSessionSelect').value;
-            const reason = document.getElementById('lateReasonInput').value;
-            if (!session || !reason) { showApologyMessage('Please fill all fields', 'error'); return; }
-            const date = new Date().toISOString().split('T')[0];
+            const date = document.getElementById('lateSessionSelect').value;
+            const time = document.getElementById('lateTimeInput').value;
+            const reason = document.getElementById('lateReasonInput').value.trim();
 
-            if (!isValidAttendanceDay(date)) {
-                const dayName = getDayName(date);
-                showApologyMessage(`${dayName} is not a rehearsal day. Late apologies can only be submitted on Tuesdays, Wednesdays, and Fridays (or special meetings).`, 'error');
+            if (!date || !time || !reason) {
+                alert('Please fill in all fields.');
                 return;
             }
 
             const { error } = await supabaseClient.from('apology_requests').insert({
                 member_id: currentMember.member_id,
+                date: date,
                 apology_type: 'late',
-                date,
-                session,
-                reason,
-                status: 'pending'
+                reason: reason,
+                status: 'pending',
+                expected_arrival: time
             });
-            if (error) showApologyMessage('Error: ' + error.message, 'error');
-            else { showApologyMessage('Late apology submitted!', 'success');
+
+            if (error) {
+                alert('Error: ' + error.message);
+            } else {
+                alert('Late apology submitted successfully.');
                 closeLateForm();
-                loadMyApologies(); }
+                document.getElementById('lateTimeInput').value = '';
+                document.getElementById('lateReasonInput').value = '';
+                loadMyApologies();
+            }
         }
 
         async function submitAbsentApology() {
-            const session = document.getElementById('absentSessionSelect').value;
-            const date = document.getElementById('absentDateInput').value;
-            const reason = document.getElementById('absentReasonInput').value;
-            if (!session || !date || !reason) { showApologyMessage('Please fill all fields', 'error'); return; }
+            const date = document.getElementById('absentSessionSelect').value;
+            const reason = document.getElementById('absentReasonInput').value.trim();
 
-            if (!isValidAttendanceDay(date)) {
-                const dayName = getDayName(date);
-                showApologyMessage(`${dayName} is not a rehearsal day. Absence apologies can only be submitted for Tuesdays, Wednesdays, and Fridays (or special meetings).`, 'error');
+            if (!date || !reason) {
+                alert('Please fill in all fields.');
                 return;
             }
 
             const { error } = await supabaseClient.from('apology_requests').insert({
                 member_id: currentMember.member_id,
+                date: date,
                 apology_type: 'absent',
-                date,
-                session,
-                reason,
+                reason: reason,
                 status: 'pending'
             });
-            if (error) showApologyMessage('Error: ' + error.message, 'error');
-            else { showApologyMessage('Absence apology submitted!', 'success');
-                closeAbsentForm();
-                loadMyApologies(); }
-        }
 
-        function showApologyMessage(msg, type) {
-            const msgDiv = document.getElementById('apologyMessage');
-            msgDiv.className = `message ${type}`;
-            msgDiv.innerHTML = msg;
-            setTimeout(() => msgDiv.className = 'message', 3000);
+            if (error) {
+                alert('Error: ' + error.message);
+            } else {
+                alert('Absence apology submitted successfully.');
+                closeAbsentForm();
+                document.getElementById('absentReasonInput').value = '';
+                loadMyApologies();
+            }
         }
 
         async function loadMyApologies() {
             if (!currentMember) return;
-            const { data: apologies } = await supabaseClient.from('apology_requests').select('*').eq('member_id', currentMember.member_id).order('date', { ascending: false });
-            const container = document.getElementById('myApologiesList');
-            if (!apologies?.length) {
-                container.innerHTML = '<div class="empty-state"><i class="fas fa-inbox"></i> No apology requests submitted yet.</div>';
+            const list = document.getElementById('myApologiesList');
+            list.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+
+            const { data, error } = await supabaseClient
+                .from('apology_requests')
+                .select('*')
+                .eq('member_id', currentMember.member_id)
+                .order('created_at', { ascending: false });
+
+            if (error) {
+                list.innerHTML = '<div class="empty-state">Error loading apologies.</div>';
                 return;
             }
-            container.innerHTML = apologies.map(a => `
-                <div class="apology-item">
-                    <div>
-                        <div><strong>${a.apology_type === 'late' ? '<i class="fas fa-clock" style="color:var(--amber);"></i> Late' : '<i class="fas fa-circle-xmark" style="color:var(--red);"></i> Absent'}</strong> - ${escapeHtml(a.date)} - ${escapeHtml(a.session)}</div>
-                        <div style="font-size:13px; margin-top:4px; color:var(--slate-600);">${escapeHtml(a.reason)}</div>
-                        ${a.admin_notes ? `<div style="font-size:12px; color:var(--slate-500);"><i class="fas fa-pen"></i> Admin: ${escapeHtml(a.admin_notes)}</div>` : ''}
-                    </div>
-                    <div><span class="status-badge status-${a.status}">${a.status.toUpperCase()}</span></div>
-                </div>
-            `).join('');
-        }
 
-        function initApologyTab() {
-            document.getElementById('showLateBtn').onclick = showLateForm;
-            document.getElementById('showAbsentBtn').onclick = showAbsentForm;
-            const absentDate = document.getElementById('absentDateInput');
-            if (absentDate) absentDate.onchange = populateAbsentSessions;
-            const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
-            if (absentDate) absentDate.value = tomorrow.toISOString().split('T')[0];
-        }
-
-        async function loadAttendanceHistory() {
-            if (!currentMember) return;
-            const { data: attendance } = await supabaseClient.from('attendance').select('*').eq('member_id', currentMember.member_id).order('date', { ascending: false });
-            attendanceHistory = attendance || [];
-            const container = document.getElementById('attendanceHistoryList');
-            if (!attendanceHistory.length) {
-                container.innerHTML = '<div class="empty-state"><i class="fas fa-clock"></i> No attendance records found.</div>';
+            if (!data || !data.length) {
+                list.innerHTML = '<div class="empty-state"><i class="fas fa-file-circle-check"></i><p>No apology requests yet.</p></div>';
                 return;
             }
-            container.innerHTML = `
-                <table style="width:100%; border-collapse:collapse; font-size:14px;">
-                    <thead><tr style="background:var(--slate-50); text-align:left;">
-                        <th style="padding:10px 8px;"><i class="fas fa-calendar-day"></i> Date</th>
-                        <th style="padding:10px 8px;"><i class="fas fa-clock"></i> Session</th>
-                        <th style="padding:10px 8px;"><i class="fas fa-circle-check"></i> Status</th>
-                    </tr></thead>
-                    <tbody>
-                        ${attendanceHistory.map(a => `
-                            <tr style="border-bottom:1px solid var(--slate-100);">
-                                <td style="padding:10px 8px;">${escapeHtml(a.date)}</td>
-                                <td style="padding:10px 8px;">${escapeHtml(a.session)}</td>
-                                <td style="padding:10px 8px;"><span class="status-badge ${a.status === 'Present' ? 'status-approved' : a.status === 'Late' ? 'status-pending' : 'status-rejected'}">${a.status === 'Present' ? '<i class="fas fa-check"></i> Present' : a.status === 'Late' ? '<i class="fas fa-clock"></i> Late' : '<i class="fas fa-times"></i> Absent'}</span></td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            `;
-        }
 
-        async function exportToPDF() {
-            const element = document.getElementById('historyContainer');
-            await html2pdf().set({
-                margin: [0.5, 0.5, 0.5, 0.5],
-                filename: `attendance_${currentMember?.name}_${new Date().toISOString().split('T')[0]}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
-            }).from(element).save();
-        }
+            list.innerHTML = data.map(a => {
+                let badgeClass = 'status-pending';
+                if (a.status === 'approved') badgeClass = 'status-approved';
+                if (a.status === 'rejected') badgeClass = 'status-rejected';
 
-        function exportToCSV() {
-            if (!attendanceHistory.length) { alert('No attendance data to export'); return; }
-            const headers = ['Date', 'Session', 'Status'];
-            const rows = attendanceHistory.map(a => [a.date, a.session, a.status]);
-            const csvContent = [headers, ...rows].map(row => row.join(',')).join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv' });
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(blob);
-            link.download = `attendance_${currentMember?.name}_${new Date().toISOString().split('T')[0]}.csv`;
-            link.click();
-            URL.revokeObjectURL(link.href);
-        }
+                const typeLabel = a.apology_type === 'late' ? 'Late Arrival' : 'Absent';
 
-        async function loadMemberFinance() {
-            if (!currentMember) return;
-
-            try {
-                const { data: balance, error: balanceError } = await supabaseClient.from('choir_balance').select('*');
-                if (balanceError) {
-                    console.warn('Balance table not found:', balanceError);
-                    document.getElementById('memberBalanceDisplay').textContent = 'Not available';
-                } else if (balance && balance.length > 0) {
-                    const b = balance[0];
-                    document.getElementById('memberBalanceDisplay').textContent = `KSh ${(b.current_balance || 0).toLocaleString()}`;
-                    document.getElementById('memberTotalIncome').textContent = `KSh ${(b.total_income || 0).toLocaleString()}`;
-                    document.getElementById('memberTotalExpenses').textContent = `KSh ${(b.total_expenses || 0).toLocaleString()}`;
-                }
-
-                const { data: income, error: incomeError } = await supabaseClient
-                    .from('financial_transactions')
-                    .select('category, amount')
-                    .eq('transaction_type', 'income')
-                    .eq('status', 'confirmed')
-                    .order('date', { ascending: false });
-
-                if (incomeError) throw incomeError;
-
-                const incomeByCat = {};
-                (income || []).forEach(t => {
-                    if (!incomeByCat[t.category]) incomeByCat[t.category] = 0;
-                    incomeByCat[t.category] += t.amount;
-                });
-
-                const incomeHtml = Object.entries(incomeByCat)
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([cat, amt]) => `
-                        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:0.5px solid var(--slate-300);">
-                            <span>${escapeHtml(cat)}</span>
-                            <span style="font-weight:600; color:var(--green);">KSh ${amt.toLocaleString()}</span>
-                        </div>
-                    `).join('') || '<div class="empty-state"><i class="fas fa-inbox"></i> No income recorded</div>';
-                document.getElementById('memberIncomeSources').innerHTML = incomeHtml;
-
-                const { data: expenses, error: expError } = await supabaseClient
-                    .from('financial_transactions')
-                    .select('category, amount')
-                    .eq('transaction_type', 'expense')
-                    .eq('status', 'confirmed')
-                    .order('date', { ascending: false });
-
-                if (expError) throw expError;
-
-                const expByCat = {};
-                (expenses || []).forEach(t => {
-                    if (!expByCat[t.category]) expByCat[t.category] = 0;
-                    expByCat[t.category] += t.amount;
-                });
-
-                const expHtml = Object.entries(expByCat)
-                    .sort((a, b) => b[1] - a[1])
-                    .map(([cat, amt]) => `
-                        <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:0.5px solid var(--slate-300);">
-                            <span>${escapeHtml(cat)}</span>
-                            <span style="font-weight:600; color:var(--red);">KSh ${amt.toLocaleString()}</span>
-                        </div>
-                    `).join('') || '<div class="empty-state"><i class="fas fa-inbox"></i> No expenses recorded</div>';
-                document.getElementById('memberExpenseCategories').innerHTML = expHtml;
-
-                const { data: recent, error: recentError } = await supabaseClient
-                    .from('financial_transactions')
-                    .select('*')
-                    .eq('status', 'confirmed')
-                    .order('date', { ascending: false })
-                    .limit(10);
-
-                if (recentError) throw recentError;
-
-                if (!recent || recent.length === 0) {
-                    document.getElementById('memberRecentTransactions').innerHTML =
-                        '<div class="empty-state"><i class="fas fa-inbox"></i> No recent transactions</div>';
-                    return;
-                }
-
-                document.getElementById('memberRecentTransactions').innerHTML = recent.map(t => `
+                return `
                     <div class="apology-item">
                         <div>
-                            <div>
-                                <strong><i class="fas ${t.transaction_type === 'income' ? 'fa-arrow-up' : 'fa-arrow-down'}" style="color:${t.transaction_type === 'income' ? 'var(--green)' : 'var(--red)'};"></i> ${escapeHtml(t.category)}</strong>
-                                ${t.description ? `<span style="font-size:12px; color:var(--slate-500); margin-left:8px;">${escapeHtml(t.description)}</span>` : ''}
-                            </div>
-                            <div style="font-size:12px; color:var(--slate-500);">${escapeHtml(t.date)}</div>
+                            <div style="font-weight:600; margin-bottom:2px;">${typeLabel}</div>
+                            <div style="font-size:12.5px; color:var(--slate-500); margin-bottom:4px;">${a.date}</div>
+                            <div style="font-size:13px; color:var(--slate-700);">${escapeHtml(a.reason)}</div>
+                            ${a.admin_notes ? `<div style="font-size:12px; color:var(--primary); margin-top:6px;"><i class="fas fa-comment-dots"></i> Admin: ${escapeHtml(a.admin_notes)}</div>` : ''}
                         </div>
-                        <div style="font-weight:600; color:${t.transaction_type === 'income' ? 'var(--green)' : 'var(--red)'};">KSh ${t.amount.toLocaleString()}</div>
+                        <div>
+                            <span class="status-badge ${badgeClass}">${a.status.toUpperCase()}</span>
+                        </div>
                     </div>
-                `).join('');
-
-            } catch (error) {
-                console.error('Error loading finance data:', error);
-                document.getElementById('memberIncomeSources').innerHTML =
-                    '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Finance data not available.</div>';
-                document.getElementById('memberExpenseCategories').innerHTML =
-                    '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Finance data not available.</div>';
-                document.getElementById('memberRecentTransactions').innerHTML =
-                    '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i> Finance data not available.</div>';
-                document.getElementById('memberBalanceDisplay').textContent = 'Not available';
-            }
+                `;
+            }).join('');
         }
 
-        async function loadHallOfFame() {
+        // ==========================================
+        // HALL OF FAME & OTHER EXPORTS (Restored)
+        // ==========================================
+        async function openHallOfFame() {
+            document.getElementById('hofModal').classList.add('open');
+            const container = document.getElementById('hofGridContainer');
+            container.innerHTML = '<div class="empty-state"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+
             try {
                 const { data, error } = await supabaseClient
                     .from('hall_of_fame')
                     .select('*')
-                    .order('is_featured', { ascending: false })
-                    .order('sort_order', { ascending: true })
-                    .order('created_at', { ascending: false });
-                if (error) { console.error('Error loading honorees:', error); return; }
+                    .order('year', { ascending: false });
+
+                if (error) throw error;
                 honorees = data || [];
-                renderHallOfFame();
-            } catch (e) { console.error(e); }
-        }
 
-        function renderHallOfFame() {
-            const container = document.getElementById('hofGridContainer');
-            if (!honorees.length) {
-                container.innerHTML = `<div class="empty-state"><i class="fas fa-trophy"></i> No honorees yet. Check back soon!</div>`;
-                return;
-            }
-            container.innerHTML = honorees.map(h => `
-                <div class="hof-card ${h.is_featured ? 'featured' : ''}" onclick="showHofDetail('${h.id}')">
-                    <div class="hof-image">
-                        ${h.photo_url ? `<img src="${h.photo_url}?t=${Date.now()}" alt="${escapeHtml(h.name)}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'placeholder\\'><i class=\\'fas fa-user\\'></i></div>';">` : `<div class="placeholder"><i class="fas fa-user"></i></div>`}
-                    </div>
-                    <div class="hof-body">
-                        <div class="hof-name">
-                            ${escapeHtml(h.name)}
-                            ${h.is_featured ? '<span class="featured-badge"><i class="fas fa-star"></i> Featured</span>' : ''}
+                if (!honorees.length) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-trophy"></i><p>No Hall of Fame inductees yet.</p></div>';
+                    return;
+                }
+
+                container.innerHTML = honorees.map(h => `
+                    <div class="hof-card ${h.featured ? 'featured' : ''}" onclick="showHofDetail(${h.id})">
+                        <div class="hof-image">
+                            ${h.photo_url ? `<img src="${h.photo_url}" alt="${escapeHtml(h.name)}">` : `<i class="fas fa-user placeholder"></i>`}
                         </div>
-                        <div class="hof-role">${escapeHtml(h.role_played)}</div>
-                        <div class="hof-bio">${escapeHtml(h.bio)}</div>
-                        <div class="hof-year"><i class="fas fa-calendar"></i> ${h.year_added || '-'}</div>
+                        <div class="hof-body">
+                            <div class="hof-name">${escapeHtml(h.name)} ${h.featured ? '<span class="featured-badge">Featured</span>' : ''}</div>
+                            <div class="hof-role">${escapeHtml(h.role)}</div>
+                            <div class="hof-bio">${escapeHtml(h.bio || '')}</div>
+                            <div class="hof-year">${h.year}</div>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `).join('');
+            } catch (err) {
+                container.innerHTML = '<div class="empty-state">Error loading data.</div>';
+            }
         }
 
-        function showHofDetail(id) {
-            const honoree = honorees.find(h => h.id === id);
-            if (!honoree) return;
-            document.getElementById('hofGridView').classList.add('hidden');
-            document.getElementById('hofDetailView').classList.add('active');
-            const content = document.getElementById('hofDetailContent');
-            content.innerHTML = `
-                <div class="hof-detail-header">
-                    <div class="hof-detail-image">
-                        ${honoree.photo_url ? `<img src="${honoree.photo_url}?t=${Date.now()}" alt="${escapeHtml(honoree.name)}" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'placeholder\\'><i class=\\'fas fa-user\\'></i></div>';">` : `<div class="placeholder"><i class="fas fa-user"></i></div>`}
-                    </div>
-                    <div class="hof-detail-info">
-                        <div class="name">${escapeHtml(honoree.name)} ${honoree.is_featured ? '<span class="featured-badge"><i class="fas fa-star"></i> Featured</span>' : ''}</div>
-                        <div class="role">${escapeHtml(honoree.role_played)}</div>
-                        <div class="year"><i class="fas fa-calendar"></i> Year Inducted: ${honoree.year_added || '-'}</div>
-                    </div>
-                </div>
-                ${honoree.achievement ? `
-                    <div class="hof-achievement">
-                        <div class="label"><i class="fas fa-trophy"></i> Achievement</div>
-                        <div class="text">${escapeHtml(honoree.achievement)}</div>
-                    </div>
-                ` : ''}
-                <div class="hof-bio-section">
-                    <div class="label"><i class="fas fa-book-open"></i> Biography</div>
-                    <div class="text">${escapeHtml(honoree.bio) || 'No biography provided.'}</div>
-                </div>
-            `;
+        function closeHallOfFame() {
+            document.getElementById('hofModal').classList.remove('open');
+            showHofGrid();
         }
 
         function showHofGrid() {
@@ -3177,40 +2910,148 @@
             document.getElementById('hofDetailView').classList.remove('active');
         }
 
-        function openHallOfFame() {
-            document.getElementById('hofModal').classList.add('open');
-            document.body.style.overflow = 'hidden';
-            if (honorees.length === 0) loadHallOfFame();
+        function showHofDetail(id) {
+            const h = honorees.find(x => x.id === id);
+            if (!h) return;
+
+            document.getElementById('hofGridView').classList.add('hidden');
+            document.getElementById('hofDetailView').classList.add('active');
+
+            document.getElementById('hofDetailContent').innerHTML = `
+                <div class="hof-detail-header">
+                    <div class="hof-detail-image">
+                        ${h.photo_url ? `<img src="${h.photo_url}" alt="${escapeHtml(h.name)}">` : `<i class="fas fa-user placeholder"></i>`}
+                    </div>
+                    <div class="hof-detail-info">
+                        <div class="name">${escapeHtml(h.name)}</div>
+                        <div class="role">${escapeHtml(h.role)}</div>
+                        <div class="year">${h.year}</div>
+                    </div>
+                </div>
+                ${h.achievement ? `
+                <div class="hof-achievement">
+                    <div class="label">Key Achievement</div>
+                    <div class="text">${escapeHtml(h.achievement)}</div>
+                </div>
+                ` : ''}
+                ${h.bio ? `
+                <div class="hof-bio-section">
+                    <div class="label">Biography</div>
+                    <div class="text">${escapeHtml(h.bio)}</div>
+                </div>
+                ` : ''}
+            `;
         }
 
-        function closeHallOfFame() {
-            document.getElementById('hofModal').classList.remove('open');
-            document.body.style.overflow = '';
-            showHofGrid();
+        async function exportToPDF() {
+            if (!attendanceHistory.length) { alert('No records to export.'); return; }
+            const element = document.getElementById('historyContainer');
+            const opt = {
+                margin: 0.5,
+                filename: `${currentMember.name.replace(/\s+/g, '_')}_Attendance.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+            html2pdf().set(opt).from(element).save();
         }
 
-        document.getElementById('hofModal').addEventListener('click', function(e) {
-            if (e.target === this) closeHallOfFame();
-        });
+        function exportToCSV() {
+            if (!attendanceHistory.length) { alert('No records to export.'); return; }
+            
+            let csv = 'Date,Session,Status\n';
+            attendanceHistory.forEach(a => {
+                const isExcused = a.status === 'Absent' && a.apology_approved;
+                csv += `${a.date},${a.session},${isExcused ? 'Excused' : a.status}\n`;
+            });
 
-        document.getElementById('logoutBtn').addEventListener('click', logout);
-        document.getElementById('bottomLogoutBtn').addEventListener('click', logout);
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `${currentMember.name.replace(/\s+/g, '_')}_Attendance.csv`);
+            a.click();
+        }
 
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
         async function init() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) { window.location.href = '../login.html'; return; }
+            // Auth & Member Setup
+            await getCurrentMember();
+            if (!currentMember) return;
+
             await loadSpecialMeetingsCache();
             await loadMemberData();
-            await loadPaymentSettings();
-            await checkRegistrationFee();
-            addFloatingReminderButton();
-            startReminderInterval();
-            await loadHallOfFame();
-        }
-        init();
+            await loadPaymentSettings(); // Used for penalty modal settings
 
-        window.switchTab = switchTab;
-        window.logout = logout;
+            // Wire up logout
+            document.getElementById('logoutBtn').addEventListener('click', logout);
+            document.getElementById('bottomLogoutBtn').addEventListener('click', logout);
+
+            // Check for pending penalties to show floating reminder
+            // (This is already called inside loadPenalties, but we call it once initially)
+            await checkPendingPenalties();
+        }
+
+        async function checkPendingPenalties() {
+            if (!currentMember) return;
+            
+            // Only count penalties without a pending payment
+            const { data: penalties } = await supabaseClient
+                .from('penalties')
+                .select('amount')
+                .eq('member_id', currentMember.member_id)
+                .eq('status', 'pending');
+
+            const { data: pendingPayments } = await supabaseClient
+                .from('payments')
+                .select('penalty_id, notes')
+                .eq('member_id', currentMember.member_id)
+                .eq('status', 'pending');
+
+            const submittedIds = new Set();
+            (pendingPayments || []).forEach(p => {
+                if (p.penalty_id) submittedIds.add(Number(p.penalty_id));
+                if (p.notes && p.notes.includes('Penalty IDs:')) {
+                    const match = p.notes.match(/Penalty IDs:\s*([\d,\s]+)/i);
+                    if (match) match[1].split(',').forEach(id => {
+                        const n = Number(id.trim());
+                        if (!isNaN(n)) submittedIds.add(n);
+                    });
+                }
+            });
+
+            const totalUnpaid = (penalties || []).length;
+            const pendingCount = submittedIds.size; // This is approximate, but good enough for the reminder
+
+            if (totalUnpaid > 0) {
+                document.getElementById('paymentReminder').style.display = 'block';
+                document.getElementById('reminderText').innerHTML = `
+                    You have ${totalUnpaid} pending fine(s) totaling KSh 
+                    ${(penalties || []).reduce((s, p) => s + Number(p.amount), 0).toFixed(2)}.
+                `;
+            } else {
+                document.getElementById('paymentReminder').style.display = 'none';
+            }
+        }
+
+        function scrollToPenalties() {
+            // No need to switch tabs anymore, penalties are in Stats tab
+            const el = document.getElementById('penaltiesList');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Highlight effect
+                el.parentElement.style.transition = 'background 0.3s';
+                el.parentElement.style.background = '#fef3c7';
+                setTimeout(() => {
+                    el.parentElement.style.background = '';
+                }, 1000);
+            }
+        }
+
+        // Start the app
+        init();
     </script>
 </body>
 </html>

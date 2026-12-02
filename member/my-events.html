@@ -49,8 +49,47 @@
         .btn-outline:hover { background: var(--slate-50); border-color: var(--primary); color: var(--primary); }
 
         /* HERO */
-        .hero { background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%); color: white; padding: 24px 28px; border-radius: 24px; margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 20px; align-items: center; box-shadow: 0 8px 28px rgba(91, 79, 207, 0.3); position: relative; overflow: hidden; }
-        .hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; background: rgba(255,255,255,0.08); border-radius: 50%; }
+                .hero {
+            /* The background image with a color overlay for readability */
+            background: linear-gradient(135deg, rgba(91, 79, 207, 0.85) 0%, rgba(124, 58, 237, 0.85) 100%), 
+                        url('assets/hero-2.jpg');
+            background-size: cover;
+            background-position: center 25%; /* Adjusts the focus of the image */
+            background-repeat: no-repeat;
+            
+            color: white;
+            padding: 24px 28px;
+            border-radius: 24px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 8px 28px rgba(118, 111, 175, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Ensure the dynamic text inside the hero stays highly visible */
+        .hero h2 {
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .hero p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-icon {
+            font-size: 3rem;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+        }
+       .hero::before { content: ''; position: absolute; top: -40px; right: -40px; width: 180px; height: 180px; background: rgba(255,255,255,0.08); border-radius: 50%; }
         .hero-icon { width: 68px; height: 68px; border-radius: 20px; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 32px; flex-shrink: 0; }
         .hero-text { flex: 1; min-width: 200px; position: relative; z-index: 1; }
         .hero-text h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.3px; }
@@ -139,7 +178,7 @@
     </div>
 
     <div class="hero">
-        <div class="hero-icon">🎉</div>
+        <div class="hero-icon">✨</div>
         <div class="hero-text">
             <h2 id="greeting">Your Event Portfolio</h2>
             <p>Events you've participated in as part of the choir</p>
